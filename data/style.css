@@ -1,0 +1,457 @@
+
+
+html {
+  font-family:Arial, Helvetica, sans-serif;
+  display: inline-block;
+  margin: auto;
+  text-align: center;
+  font-size:0.8rem;
+  min-width:140px;
+}
+
+:root {
+  --ringcolor: black;
+  --pwrplus:1deg;
+}
+
+body{ font-weight: bold; 
+  background-color: black;
+  color: white;
+}
+
+.outer_frame{
+   float:inline-start;
+   background-color: rgb(36, 36, 36);
+   width:  98%;
+   margin: 5px;
+   /*min-height: 500px;*/
+   border-radius: 16px;
+   padding: 1px;
+}
+
+.space_frame{
+  height: 10px;
+  background-color: black;
+  width: 100%;
+}
+
+.left_frame{
+   float:inline-start;
+   background-color: rgb(36, 36, 36);
+   width:  50%;
+   margin-bottom: 5px;
+   margin-top: 5px;
+   border-radius: 16px;
+   max-height: 300px;
+   padding-bottom: 2%;
+}
+
+.right_frame{
+   float: inline-end;
+   background-color: rgb(36, 36, 36);
+   width:  50%;
+   margin-bottom: 5px;
+   margin-top: 5px;
+   border-radius: 16px;
+   max-height: 300px;
+   padding-bottom: 2%;
+}
+
+h2{
+  padding:10px;
+  color: lightgray;
+}
+
+
+
+.button, .buttonblue, .buttongreen, .buttonred, .buttonyellow, .buttonorange, .buttonlink { 
+  display: inline-block;
+  width: 75%;
+  max-width: 270px;
+  padding: 10px 20px;
+  border: none;
+  border-radius: 10px;
+  color: white;
+  font-size: 1.5rem;
+  text-align: center;
+  cursor: pointer;
+}
+
+
+.filter-white
+{
+  filter:  invert(100%);
+}
+
+.filter-off
+{
+   filter:  invert(0%);
+}
+
+.filter-blue
+{  
+ 
+  filter: drop-shadow(0px 1000px rgb(19, 92, 248)); 
+  transform: translateY(-1000px); 
+  animation: blinkingBackground 2s infinite;
+}
+
+.filter-green
+{  
+  filter:  drop-shadow(0px 1000px  rgb(6, 231, 6)); 
+  transform: translateY(-1000px); 
+}
+
+.filter-greenblue
+{  
+  filter:  drop-shadow(0px 1000px  rgb(47, 240, 198)); 
+  transform: translateY(-1000px);  
+}
+
+.filter-red
+{  
+  filter:  drop-shadow(0px 1000px  rgb(199, 5, 238)); 
+  transform: translateY(-1000px);  
+}
+
+
+
+
+
+
+
+.buttonsmall, .buttonsmallblue, .buttonsmallgreen, .buttonsmallred,  .buttonsmallorange {
+  display: inline-block;
+  width: 20%;
+  max-width: 140px;
+  padding: 10px 5px;
+  border: none;
+  border-radius: 8px;
+  background-color: #008CBA;
+  color: white;
+  font-size: 1.5rem;
+  text-align: center;
+  cursor: pointer;
+}
+
+.buttonsmallgreen {
+  background-color: darkgreen;
+}
+
+.buttonsmallred {
+  background-color: #f10b0b;
+}
+
+.buttonsmallorange {
+  background-color: orange;
+}
+
+.buttonsmallblue {
+  background-color: blue;
+}
+
+.buttongreen {
+  background-color: darkgreen;
+}
+
+
+.buttonyellow {
+  background-color: #94821a;
+  visibility: hidden;
+}
+
+.buttonred {
+  background-color:  red;
+}
+
+.buttonorange {
+  background-color: orange;
+}
+
+.buttonlink {
+  background-color: #008CBA;
+}
+
+.table {
+  width: 32%;
+}
+
+.container {
+  display: inline-block;
+  width: 90%;
+  border: 3px solid red;
+  border-radius: 10px;
+  padding: 15px;  
+  text-align: center;
+}
+
+.container {
+  display: inline-block;
+  width: 90%;
+  border: 3px solid red;
+  border-radius: 10px;
+  padding: 15px;  
+  text-align: center;
+}
+.chart-container {
+  width: 100%;
+  min-height: 250px; 
+  height: 40vh;
+}
+
+
+a:link {
+    text-decoration: none;
+    cursor: pointer;
+}
+
+caption
+{
+ margin: 1px;
+}
+
+input{  
+       margin: 5px;
+       width: 120px;
+       border-radius: 5px;
+       padding: 5px;
+     }
+
+table{ 
+ width: 99%;
+ max-width: 800px;
+ padding: 10px 50px; 
+ margin-left: auto;
+ margin-right:auto;
+ }
+
+th{
+  font-size: 1rem;
+  padding: 0.5rem 0rem;
+}
+
+td{
+  width: 24%;
+  background-color: white;
+  color: black;
+  font-size: 1rem;
+  border-radius: 10px;
+  padding: 0.5rem 0rem;
+  border: 3px solid gray;
+  margin: 10px;
+}
+
+textarea{
+  width:90%;
+  max-width: 600px;
+  height: 25vh;
+}
+
+hr{
+  border:none;
+  background: white;
+  height:2px;
+  width: 95%;
+}
+
+.myblink {
+  width: 33%; 
+  animation: blinkingBackground 2s infinite;
+}
+.mynoblink {
+  width: 30%; 
+  animation: none;
+}
+
+.sgradio {
+  cursor: pointer;
+}
+
+.outerring {
+  display: inline-block;
+  width: 280px;
+  height: 100px;
+  border-radius: 10%;
+  position: relative;
+  background-color: black;
+  margin: 10px;
+  cursor:pointer;
+}
+
+.outerring_blink {
+  display: inline-block;
+  width: 280px;
+  height:100px;
+  border-radius: 10%;
+  position: relative;
+  background-color: black;
+  margin: 10px;
+  cursor:pointer;
+  animation: blinkingBackground 2s infinite;
+  }
+
+  .innerring {
+    position: absolute;
+    width: 90%;
+    height: 80%;
+    border-radius: 5%;
+    background-color: #ffffff;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    transition: all 0.1s ease-out;
+  }
+  
+.ringtext_value {
+  font-size: 2.0rem;
+  position: relative;
+  top: 25px;
+  text-align: center;
+  color: black;
+}
+
+.ringtext_unit {
+  font-size: 0.8rem;
+  position: relative;
+  top: 25px;
+  text-align: center;
+}
+
+.ringtext_time {
+  position: relative;
+  top: 35px;
+  text-align: center;
+}
+
+.ringtext_status1 {
+  position: relative;
+  top: 28px;
+  text-align: center;
+}
+
+.ringtext_status2 {
+  color: white;
+  position: relative;
+  top: 55px;
+  text-align: center;
+}
+
+.outer:hover .inner {
+  width: 80%;
+  height: 80%;
+}
+
+.image-btn{
+  cursor: pointer;
+  background: none;
+  border: none;
+  padding: 3%;
+  text-align:center;
+  color: white;
+}
+
+.image-btn img{
+  display: block; /* to remove extra space below image */
+}
+
+/* SLIDER CSS */
+/* https://blog.logrocket.com/creating-custom-css-range-slider-javascript-upgrades/*/
+.sliderticks {
+  display: flex;
+  justify-content: space-between;
+  margin-left: 17px;
+  font-size: 0.8rem;
+  padding: 1px; 
+}
+
+.sliderticks span {
+  display: flex;
+  justify-content: center;
+  width: 3px;
+  height: 5px;
+  background: red;
+  line-height: 30px;
+}
+
+.range-slider {
+  flex:auto;
+}
+
+.range {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  border-radius: 20px;
+  max-width: 400px;
+  margin: 0 auto;
+  height: 6rem;
+  width: 95%;
+  background: white;
+  padding: 5px 0px;
+  border: 3px solid goldenrod;
+}
+
+.value {
+  font-size: 1.2rem;    
+  width: 55px;
+  text-align: center;
+}
+
+
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none; 
+  width: 100%;
+  cursor: pointer;
+  outline: none;
+  border-radius: 15px;
+  height: 6px;
+  background: gray;
+}
+
+/* Thumb: webkit */
+input[type="range"]::-webkit-slider-thumb {
+  /* removing default appearance */
+  -webkit-appearance: none;
+  appearance: none; 
+  /* creating a custom design */
+  height: 22px;
+  width: 22px;
+  background-color: red;
+  border-radius: 50%;
+  border: none;
+}
+
+/* Thumb: Firefox */
+input[type="range"]::-moz-range-thumb {
+  height: 20px;
+  width: 20px;
+  background-color: red;
+  border-radius: 50%;
+  border-width: 3px;
+  border-color: gray;
+}
+
+input[type="radio"] {
+  appearance: none;
+  width: 30px; 
+  height: 30px; 
+  cursor: pointer;
+  outline: none;
+  background: white;
+  border-width: 3px;
+  border-color: rgb(104, 104, 240);
+  border-radius: 50%;
+}
+
+input[type=radio]:checked {
+  background: goldenrod;
+  background-color: red
+}
+
+@keyframes blinkingBackground {
+    60% {
+        opacity: 0.6;
+    }
+}
+

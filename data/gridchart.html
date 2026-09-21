@@ -1,0 +1,214 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+   <title>Chart</title>
+   <meta content="width=device-width, initial-scale=1.0, user-scalable=yes" name="viewport">
+   <link rel="stylesheet" type="text/css" href="style.css">
+   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>  
+</head>
+<body>
+<div class="outer_frame">
+    <h2>Chart [Watt]</h2>
+        <!-- Create a canvas element to render the chart -->
+        <canvas id="myChart"></canvas>
+</div>
+<div class="outer_frame">
+ <button type="button" class="image-btn" onclick="window.location.href='index.html'"><img src="home.png">Home</button>
+ <button type="button" class="image-btn" onclick="window.location.href='log.html'"><img src="file-list.png">Log</button>
+ 
+</div>
+
+<script>
+
+const canvas = document.getElementById('myChart');
+canvas.height = 130;
+const labels = [''];
+
+const data = {
+  labels: labels,
+  datasets: [
+    {
+    id: 0,
+    borderWidth: 2,
+    pointRadius: 2,
+    label: 'Netz',
+    backgroundColor: 'rgb(120,120,255)',
+    borderColor:     'rgb(120,120,255)',
+    data: [],
+    tension: 0.2,
+   },
+   {
+    id: 1,
+    borderWidth: 1,
+    pointRadius: 0, 
+    label: 'PV',
+    backgroundColor: 'rgb(222, 195, 78)',
+    borderColor: 'rgb(222, 195, 78)',
+    data: [],
+    tension: 0.2,
+   },
+   {
+    id: 2,
+    borderWidth: 1,
+    pointRadius: 0, 
+    label: 'WP',
+    backgroundColor: 'rgb(247, 126, 45)',
+    borderColor: 'rgb(247, 126, 45)',
+    data: [],
+    tension: 0.2,
+   },
+   {
+    id: 3,
+    borderWidth: 1,
+    pointRadius: 0, 
+    label: 'BAT',
+    backgroundColor: 'rgb(100, 200,100)',
+    borderColor: 'rgb(100,255,100)',
+    data: [],
+    tension: 0.2,
+    fill: {below: 'rgb(50,100,50)', value: 0, above: 'rgb(100,50,50)', value: 0}
+   },
+  
+  ]
+};
+
+const config = {
+  type: 'line',
+  data: data,
+  options: {
+     responsive: true, //It make the chart responsive
+     animation: false,
+       scales: {
+        x: {
+        grid: {
+          color: 'rgb(100,100,100)',
+        }
+       },
+        y: {
+        grid: {
+          lineWidth: ({ tick }) => tick.value == 0 ? 3 : 1,
+          color: 'rgb(100,100,100)',
+        },
+        ticks:
+        {
+          color: 'white',
+        }
+       }
+
+    }
+  }
+};
+
+const myChart = new Chart(
+  canvas,
+  config,
+);
+
+// function to update the chart 
+function addData(chart, label, data) {
+  chart.data.labels.push(label);
+  chart.data.datasets.forEach((dataset) => 
+  {
+     dataset.data.push(data);
+  });
+  chart.update();
+}
+
+
+
+var chartColors = {
+  red:   'rgb(255, 99, 132)',
+  blue:  'rgb(54, 162, 235)',
+  yellow:'rgb(222, 195, 78)',
+};
+
+
+// function to update the chart 
+function addData2(chart, label, data0, data1, data2, data3) 
+{
+  chart.data.labels.push(label);
+
+  chart.data.datasets.forEach((dataset) => 
+  {
+    if (dataset.id == 0)
+    {
+     dataset.data.push(data0);
+    }
+    else if (dataset.id == 1)
+    {
+     dataset.data.push(data1);
+    }
+    else if (dataset.id == 2)
+    {
+     dataset.data.push(data2);
+    }
+    else if (dataset.id == 3)
+    {
+     dataset.data.push(data3);
+    }
+  });
+  
+  chart.update();
+}
+
+
+
+
+
+let counter = 0;
+let watt_grid = 0;
+let watt_bat  = 0;
+let watt_pv   = 0;
+let watt_hp   = 0;
+
+ function reqListener () {
+      var myResponse = this.responseText;
+      //myResponse = myResponse.toUpperCase();
+      //console.log(this.responseText);
+      var myArray = myResponse.split(",");
+
+      // test
+      // myArray = ["12:00","00","0","0"];
+      counter++;
+     
+      //console.log(myArray);
+     
+      if (myArray[1] != null)
+      {     
+        watt_grid = myArray[1];  
+        watt_bat  = myArray[6]; 
+        watt_pv   = myArray[7];  
+        watt_hp   = myArray[10];
+      }
+      else
+      {
+        // test simulation
+        watt_grid = Math.floor(Math.random() * 8) + counter;
+        watt_bat  = Math.floor(Math.random() * 5) + counter;
+        watt_pv   = Math.floor(Math.random() * 2) + counter;
+        watt_hp   = Math.floor(Math.random() * 3) + counter;
+      }
+}
+            
+var oReq = new XMLHttpRequest();
+oReq.addEventListener("load", reqListener);
+
+setInterval(function() {
+  oReq.open("GET", "/fetch");
+  oReq.send();
+  actTime = new Date();
+  const newLabel =  actTime.getSeconds();
+ 
+  const newVal_grid = watt_grid;
+  const newVal_bat  = watt_bat;
+  const newVal_pv   = watt_pv;
+  const newVal_hp   = watt_hp;
+ 
+  addData2(myChart, newLabel, newVal_grid, newVal_pv, newVal_hp, newVal_bat);
+}, 1000);
+        
+</script>
+</body>
+</html>

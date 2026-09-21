@@ -1,0 +1,37 @@
+
+;copy or rename this file to config.txt 
+;edit WIFI credentials
+
+arDEVICE_s_name=Tibber2Marstek;
+varWIFI_s_mode=STA;//AP=AccessPointSTA=Station
+varWIFI_s_password=xxxxxxx;
+varWIFI_s_ssid=XXXXX;
+
+;tibberpulse
+varSML_s_url=192.168.x.xx;
+varSML_s_password=XXXX-XXXX;
+varSML_s_user=admin;
+
+;Shelly EM1 UDP Simulation for Marstek
+varEMX_i_port=2223;  
+varEMX_f_filterfactor=1.0;  Power-factor for Mastek 
+varEMX_i_pollsec=1; 
+
+;Marstek open API
+varMARSTEKAPI_i_port=30000;
+varMARSTEKAPI_s_url =192.168.x.xx;
+varMARSTEKAPI_i_pollsec = 10;
+
+; Sungrow PV inverter
+varSUNGROW_s_url = 192.168.x.xx;
+
+;EPEX_Fix_Anteil_cent
+varCOST_f_fix = 16.001;
+
+;PV Predict
+varPV_f_factor = 0.0057; 0.18 * 0.03 (0.18=Wirkungsgrad * 0.03=Flaeche/100)
+varPV_s_urlapi = latitude=50.000&longitude=9.000&tilt=9&azimuth=1;
+
+;external_data_fetch
+varWallbox_s_url = 192.168.x.xx;
+varHeatpump_s_url= 102.168.x.xx;

@@ -1,0 +1,39 @@
+Modbus Infos:
+
+Adresse: 192.168.2.166
+
+Port: 502 oder 616
+
+Read Input Register (0x04)
+
+5000 60    ??
+5001 1     ??
+
+5002 41    Tages Prod. (kWh / 10)
+
+5003 37    ges. Prod   (kWh) ??
+5005 50    ??
+
+5007 312   Innentemp  (Grad C *10)
+
+5008 1445  akt. Power  (W)
+5010 2850  Scheinleist (W)
+
+5011 61    Strom MPTT 1 (A*10)??
+
+5012 2026  ??
+
+5013 0
+5014 0
+5015 0
+
+5015 1489  Power-?? (W) ??
+
+5018 2360  U Phase-L1 (Volt * 10)
+5019 2352  U Phase-L2 (Volt * 10)
+5020 2356  U Phase-L3 (Volt * 10)
+5021 25    I Phase-L1 ( A   / 10)
+5022 25    I Phase-L2 ( A   / 10)
+5023 25    I Phase-L3 ( A   / 10)
+
+5030 1662  Power-?? (W)

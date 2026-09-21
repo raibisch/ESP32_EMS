@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+   <title>%DEVICEID%</title>
+   <meta content="width=device-width, initial-scale=0.8, user-scalable=yes" name="viewport">
+   <link rel="stylesheet" type="text/css" href="style.css">
+   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+<div class="outer_frame">
+
+        <table>
+             <caption>
+              Netz:
+            </caption>
+            <tr>
+              <td  id="GRID_WATT">--</td>
+              <td  id="GRID_INKWH">--</td>
+              <td  id="GRID_OUTKWH">--</td>
+            </tr>
+            <tr>
+              <th>[W]</th>
+              <th>In  [kWh]</th>
+              <th>Out [kWh]</th>
+            </tr>  
+        </table>
+        <table>
+            <caption>W&auml;rmepumpe:</caption>
+            <tr>
+              <td  id="WP_WATT">--</td>
+              <td  id="WP_DAY">--</td>
+              <td  id="WP_SUM">--</td>            
+            </tr>
+            <tr>
+              <th>[W]</th>
+              <th>Day [kWh]</th>
+              <th>Sum [kWh]</th>
+            </tr>
+      </table>
+       <table>
+            <caption>PV:</caption>
+            <tr>
+              <td  id="PV_WATT">--</td>
+              <td  id="PV_DAY">--</td>
+              <td  id="PV_SUM">--</td>
+            </tr>
+            <tr>
+              <th>[W]</th>
+              <th>Day [kWh]</th>
+              <th>Sum [kWh]</th>
+            </tr>
+      </table>
+       <table>
+            <caption>Bat:</caption>
+            <tr>
+              <td  id="BAT_WATT">--</td>
+              <td  id="BAT_SOC">--</td>
+            </tr>
+            <tr>
+              <th>[W]</th>
+              <th>[%]</th>
+            </tr>
+      </table>
+</div>
+
+<div class="outer_frame">
+ <button type="button" class="image-btn" onclick="window.location.href='index.html'"><img src="home.png">HOME</button>  
+</div>
+  <script type="text/javascript">
+           
+  function reqListener ()
+  {
+             
+ myResponse = this.responseText;
+      myArray = myResponse.split(",");
+
+      // test              grid-w   -in        -out     timeout  soc    bat_w   pv_w     pv-day  pv-total  hpump   wallbox
+      // myArray = ["12:00","3101",  "3333.00", "2222.00",  "0",   "12",  "333",  "500",  "1000", "6000",   "888",  "2500",  "0","0","0"];
+      //            0       1        2          3         4      5      6       7        8       9         10      11
+    
+     
+      if (myArray[0] != null)
+      { 
+        all_grid = parseInt(myArray[1]);
+        all_bat  = parseInt(myArray[6]);
+        in_pv    = parseInt(myArray[7]);  
+ 
+        out_heatpump = parseInt(myArray[10]);
+        out_wallbox  = parseInt(myArray[11]);
+        out_wallbox2 = parseInt(myArray[12]);
+
+        document.getElementById('GRID_WATT').innerHTML = myArray[1];
+        document.getElementById('GRID_INKWH').innerHTML = myArray[2];
+        document.getElementById('GRID_OUTKWH').innerHTML = myArray[3];
+
+        document.getElementById('PV_WATT').innerHTML   = myArray[7];
+        document.getElementById('PV_DAY').innerHTML   = myArray[8];
+        document.getElementById('PV_SUM').innerHTML   = myArray[9];
+
+        document.getElementById('WP_WATT').innerHTML   = myArray[10];
+       
+        document.getElementById('BAT_WATT').innerHTML   = myArray[6];
+        document.getElementById('BAT_SOC').innerHTML   = myArray[5];
+        
+
+      }
+
+  }
+  
+  var oReq = new XMLHttpRequest();
+  oReq.addEventListener("load", reqListener);
+  setInterval(function()
+  {
+              //var dateNow = new Date();  // current time
+              oReq.open("GET", "/fetch");
+              oReq.send();
+  }, 2000);
+    </script>
+
+</body>
+</html>

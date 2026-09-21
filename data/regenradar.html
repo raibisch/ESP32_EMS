@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Freies DWD Regenradar</title>
+    
+    <!-- 1. Leaflet CSS im Head -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+     integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+     crossorigin=""/>
+    
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+     integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+     crossorigin="">
+    </script>
+
+    <style>
+        #radar-map {
+            width: 100%;
+            height: 700px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        /* --- NEU: Legende auf Mobilgeräten ausblenden --- */
+        @media (max-width: 700px) {
+            .radar-legend-container {
+                display: none !important;
+            }
+        }
+    </style>
+
+</head>
+<body>
+
+   <h3 style="color: white;">Aktuelles Regenradar (DWD Open Data)</h3>
+
+<!-- Der Karten-Container -->
+<div id="radar-map"></div>
+
+<div style="color: gray;">Quelle der Wolken- und Regendaten: Deutscher Wetterdienst</div>
+
+<script>
+     // Variable für die Koordinaten von Groß-Umstadt (Stadtteil Raibach)
+    const raibachCoords = [49.8719, 8.9586];
+
+    // 1. Karte initialisieren (Groß-Umstadt, Zoom 7)
+    const map = L.map('radar-map', {
+        zoomAnimation: true,
+        fadeAnimation: true
+    }).setView(raibachCoords, 10);
+
+    // 2. Hintergrundkarte laden
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; <a href="https://openstreetmap.org">OpenStreetMap</a>-Mitwirkende'
+    }).addTo(map);
+
+    // --- NEU: Pin (Marker) auf Raibach setzen und Popup hinzufügen ---
+    const marker = L.marker(raibachCoords).addTo(map);
+    //marker.bindPopup("<b>Raibach</b>").openPopup();
+
+
+    // 3. NEU: Das DWD-Wolkenradar (Meteosat Satellitenbild)
+    // Wird ZUERST hinzugefügt, damit es als untere Ebene unter dem Regen liegt
+    const dwdCloudLayer = L.tileLayer.wms('https://maps.dwd.de/geoserver/dwd/wms', {
+        layers: 'dwd:Satellite_meteosat_1km_euat_rgb_day_hrv_and_night_ir108_3h', 
+        format: 'image/png',
+        transparent: true,
+        opacity: 0.5, // Leicht transparent, damit die Straßenkarte durchscheint
+        version: '1.3.0',                 
+        uppercase: true,
+        tileSize: 512,           
+        zoomOffset: -1,          
+        updateWhenIdle: false,    
+        keepBuffer: 4,
+        cacheBuster: Date.now()
+    }).addTo(map);
+
+    // 3. Das DWD-Regenradar
+    const dwdRadarLayer = L.tileLayer.wms('https://maps.dwd.de/geoserver/dwd/wms', {
+        layers: 'dwd:Niederschlagsradar', 
+        format: 'image/png',
+        transparent: true,
+        opacity: 0.6,
+        version: '1.3.0',                 
+        uppercase: true,
+        tileSize: 512,           
+        zoomOffset: -1,          
+        updateWhenIdle: false,    
+        keepBuffer: 4,
+        
+        // --- NEU: Initialer Cache-Buster, damit Leaflet den Parameter kennt ---
+        cacheBuster: Date.now() 
+    }).addTo(map);
+
+
+    // --- NEU: Hilfsfunktion für die formatierte Uhrzeit (hh:mm:ss) ---
+    function getFormattedTime() {
+        const now = new Date();
+        return now.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
+    }
+
+
+
+        
+    // --- NEU: Hilfsfunktion zum Übersetzen der Wetterzustände ins Deutsche ---
+    function uebersetzeZustand(condition) {
+        const liste = {
+            'dry': 'Trocken', 'fog': 'Nebel', 'rain': 'Regen', 'cloudy': 'Bewölkt',
+            'partly-cloudy': 'Leicht bewölkt', 'sunny': 'Sonnig', 'clear-night': 'Klare Nacht',
+            'snow': 'Schnee', 'sleet': 'Graupel', 'hail': 'Hagel', 'thunderstorm': 'Gewitter'
+        };
+        return liste[condition] || condition;
+    }
+
+          // --- MODERN & DEBUGGER-FREUNDLICH: Mit async und await ---
+    async function aktualisiereDWDWetter() 
+    {
+         // Wir nutzen den 'current_weather' Endpunkt. Er braucht KEIN Datum und liefert sofort Echtzeitdaten!
+        const url = `https://api.brightsky.dev/current_weather?lat=${raibachCoords[0]}&lon=${raibachCoords[1]}`;     
+        try {
+            // 1. Hier wartet der Code, bis der Server antwortet
+            const response = await fetch(url);
+            
+            // 2. Hier wandeln wir die Antwort in ein JSON-Objekt um
+            const data = await response.json();
+            
+            // HIER EINEN BREAKPOINT SETZEN! Jetzt sehen Sie 'response' und 'data' im Debugger!
+            console.log("DWD API Daten empfangen:", data); 
+            
+            // Daten auslesen
+            const aktuell = data.weather;
+            const tempAktuell = aktuell.temperature;
+            const zustandAktuell = uebersetzeZustand(aktuell.condition);
+            
+            // --- Vorhersage abrufen ---
+            const heute = new Date();
+            const yyyy = heute.getFullYear();
+            const mm = String(heute.getMonth() + 1).padStart(2, '0');
+            const dd = String(heute.getDate()).padStart(2, '0');
+            const datumString = `${yyyy}-${mm}-${dd}`;
+            
+            
+            // Test
+            // https://api.brightsky.dev/weather?lat=49.8719&lon=8.9586&date=2026-08-30
+            const urlVorhersage = `https://api.brightsky.dev/weather?lat=${raibachCoords[0]}&lon=${raibachCoords[1]}&date=${datumString}`;
+            
+            const responseVorhersage = await fetch(urlVorhersage);
+            const dataVorhersage = await responseVorhersage.json();
+            
+            const aktuelleStunde = heute.getHours();
+           
+            
+            let vorhersageText = "Keine Vorhersage für heute verfügbar";
+            let zukunftStunde  = aktuelleStunde + 1;
+            let tempZukunft    = 0;
+            let zustandZukunft = 0;
+            let anzeigeZeit    = "--:--";
+            if (dataVorhersage.weather && dataVorhersage.weather[zukunftStunde]) 
+            {
+                const zukunftWetter1 = dataVorhersage.weather[zukunftStunde];
+
+                const tempZukunft = zukunftWetter1.temperature;
+                const zustandZukunft = uebersetzeZustand(zukunftWetter1.condition);
+                const anzeigeZeit = String(zukunftStunde).padStart(2, '0') + ":00";
+                
+                vorhersageText = `Um ${anzeigeZeit}: ${tempZukunft}°C, ${zustandZukunft}</br>`;
+            }
+
+            zukunftStunde = aktuelleStunde +2;
+            if (dataVorhersage.weather && dataVorhersage.weather[zukunftStunde]) 
+            {
+                const zukunftWetter2 = dataVorhersage.weather[zukunftStunde];
+
+                const tempZukunft = zukunftWetter2.temperature;
+                const zustandZukunft = uebersetzeZustand(zukunftWetter2.condition);
+                const anzeigeZeit = String(zukunftStunde).padStart(2, '0') + ":00";
+                
+                vorhersageText += `Um ${anzeigeZeit}: ${tempZukunft}°C, ${zustandZukunft}</br>`;
+            }
+
+            zukunftStunde = aktuelleStunde +3;
+            if (dataVorhersage.weather && dataVorhersage.weather[zukunftStunde]) 
+            {
+                const zukunftWetter3 = dataVorhersage.weather[zukunftStunde];
+
+                const tempZukunft = zukunftWetter3.temperature;
+                const zustandZukunft = uebersetzeZustand(zukunftWetter3.condition);
+                const anzeigeZeit = String(zukunftStunde).padStart(2, '0') + ":00";
+                
+                vorhersageText += `Um ${anzeigeZeit}: ${tempZukunft}°C, ${zustandZukunft}</br>`;
+            }
+            
+            zukunftStunde = aktuelleStunde +4;
+            if (dataVorhersage.weather && dataVorhersage.weather[zukunftStunde]) 
+            {
+                const zukunftWetter4 = dataVorhersage.weather[zukunftStunde];
+
+                const tempZukunft = zukunftWetter4.temperature;
+                const zustandZukunft = uebersetzeZustand(zukunftWetter4.condition);
+                const anzeigeZeit = String(zukunftStunde).padStart(2, '0') + ":00";
+                
+                vorhersageText += `Um ${anzeigeZeit}: ${tempZukunft}°C, ${zustandZukunft}</br>`;
+            }
+            else
+            {
+               vorhersageText += `Um ${anzeigeZeit}: keine Daten</br>`;
+            }
+
+
+            // Popup auf der Karte befüllen
+            const htmlInhalt = `
+                <div class="wetter-popup-inhalt" style="color: #333;">
+                    <div class="wetter-titel"><b>Wetter in Raibach:</b></div>
+                    <b>Aktuell:</b> ${tempAktuell}°C (${zustandAktuell})<br>
+                    <hr style="border: 0; border-top: 1px dashed #ccc; margin: 5px 0;">
+                    ${vorhersageText}
+                </div>
+            `;
+            
+            // --- KORREKTUR: Inhalt setzen und Popup direkt öffnen ---
+            //marker.setPopupContent(htmlInhalt).openPopup();
+
+            // by JG Temp. Daten schreiben
+            document.getElementById('predict-display').innerHTML = htmlInhalt;
+
+
+            
+        } catch (error) {
+            console.error("Fehler beim Laden der DWD-Wetterdaten im async-Block:", error);
+            marker.setPopupContent("Wetterdaten aktuell nicht verfügbar.");
+        }
+       
+    }
+
+
+    // Beim ersten Laden direkt die Wetterdaten abfragen
+    aktualisiereDWDWetter();
+
+
+    // --- NEU: Anzeige-Fenster für die Aktualisierungszeit erstellen ---
+    const timeControl = L.control({ position: 'topleft' });
+    timeControl.onAdd = function() {
+        const div = L.DomUtil.create('div', 'update-time-control');
+        div.id = 'radar-time-display';
+        div.style.cssText = `
+            background: rgba(255, 255, 255, 0.9);
+            padding: 5px 10px;
+            border: 2px solid rgba(0,0,0,0.2);
+            border-radius: 4px;
+            font-family: Arial, sans-serif;
+            font-size: 11px;
+            font-weight: bold;
+            color: #333;
+            box-shadow: 0 1px 5px rgba(0,0,0,0.4);
+        `;
+        div.innerHTML = 'Aktualisierung: ' + getFormattedTime();
+        return div;
+    };
+    timeControl.addTo(map);
+
+    // by JG Vorhersage-Fenster --------------------------------
+    const predictControl = L.control({position: 'bottomleft'});
+     predictControl.onAdd = function() {
+        const div = L.DomUtil.create('div', 'update-predict-control');
+        div.id = 'predict-display';
+        div.style.cssText = `
+            background: rgba(255, 255, 255, 0.9);
+            padding: 5px 10px;
+            border: 2px solid rgba(0,0,0,0.2);
+            border-radius: 4px;
+            font-family: Arial, sans-serif;
+            font-size: 11px;
+            font-weight: bold;
+            color: #333;
+            box-shadow: 0 1px 5px rgba(0,0,0,0.4);
+        `;
+        div.innerHTML = 'Platzhalter: aktuelle Temperatur';
+        return div;
+    };
+    predictControl.addTo(map);
+
+
+
+   
+    // --- Automatische Aktualisierung alle 2 Minuten (120.000 ms) ---
+
+    setInterval(function() {
+        console.log("Aktualisiere DWD Regen- und Wolkenradar...");
+        
+        const currentTimestamp = Date.now();
+
+        // Aktualisiert den Zeitstempel für beide WMS-Aufrufe parallel
+        dwdCloudLayer.wmsParams.cacheBuster = currentTimestamp;
+        dwdRadarLayer.wmsParams.cacheBuster = currentTimestamp;
+        
+        // Zwingt Leaflet, beide Kachel-Ebenen frisch zu laden
+        dwdCloudLayer.redraw();
+        dwdRadarLayer.redraw();
+
+         // Wetter-Text im Popup aktualisieren
+        aktualisiereDWDWetter();
+        
+        // --- NEU: Text in der Anzeige mit der neuen Uhrzeit überschreiben ---
+        document.getElementById('radar-time-display').innerHTML = 'Aktualisierung: ' + getFormattedTime();
+
+
+    }, 120000); 
+
+
+
+    // 4. Die DWD-Farblegende
+    const legend = L.control({ position: 'bottomright' });
+    legend.onAdd = function (map) {
+        //const div = L.DomUtil.create('div', 'info legend');
+        // --- NEU: Hier wurde die Klasse 'radar-legend-container' hinzugefügt ---
+        const div = L.DomUtil.create('div', 'info legend radar-legend-container');
+        const legendUrl = "https://maps.dwd.de/geoserver/wms?" + 
+                          "REQUEST=GetLegendGraphic" + 
+                          "&version=1.3.0" + 
+                          "&format=image/png" + 
+                          "&width=20" + 
+                          "&height=20" + 
+                          "&layer=dwd:Niederschlagsradar";
+        
+        div.innerHTML = `
+            <div style="background: rgba(255, 255, 255, 0.95); 
+                        padding: 10px; 
+                        border-radius: 6px; 
+                        box-shadow: 0 2px 10px rgba(0,0,0,0.3); 
+                        font-family: Arial, sans-serif; 
+                        font-size: 11px;
+                        color: #333;
+                        min-width: 120px;
+                        text-align: center;">
+                <strong style="display:block; margin-bottom: 8px;">Intensität (mm/h)</strong>
+                <img src="${legendUrl}" 
+                     alt="DWD Radar Legende" 
+                     crossorigin="anonymous" 
+                     style="display: block; margin: 0 auto; max-width: 100%; height: auto;">
+            </div>
+        `;
+        return div;
+    };
+    legend.addTo(map);
+   
+
+    // 5. Diagnose-Tools
+    dwdRadarLayer.on('tileerror', function(error) {
+        console.error("DWD Radar-Kachel konnte nicht geladen werden:", error);
+    });
+
+</script>
+
+</body>
+</html>

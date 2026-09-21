@@ -1,0 +1,67 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+   <title>%DEVICEID%</title>
+   <meta content="width=device-width, initial-scale=0.8, user-scalable=yes" name="viewport">
+   <link rel="stylesheet" type="text/css" href="style.css">
+    <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+    <link rel="icon" sizes="192x192" href="android-chrome-192x192.png">
+    <link rel="icon" href="favicon.ico">
+    <link rel="manifest" href="manifest.json">
+    <meta name="mobile-web-app-capable" content="yes">
+   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+<div><h3>%DEVICEID%</h3></div> 
+<div id="gridleft" class="left_frame"> 
+    In [W]:
+    <canvas id="myChart1"></canvas>  
+</div>
+
+<div id="gridright" class="right_frame">
+   Out [W]:
+ <canvas id="myChart2"></canvas>   
+</div>
+
+<div class="outer_frame">
+        <table>
+            <tr>
+              <td  id="GRID_WATT" onclick="window.location.href='http://192.168.2.23/#/Devices/4548/Log'">--</td>
+              <td  id="PV_WATT"   onclick="window.location.href='http://192.168.2.23/#/Devices/4554/Log'">--</td>
+              <td  id="BAT_WATT"  onclick="window.location.href='http://192.168.2.23/#/Devices/4602/Log'">--</td>
+              <td  id="BAT_SOC"   onclick="window.location.href='http://192.168.2.23/#/Devices/4596/Log'">--</td>
+            </tr>
+            <tr>
+              <th>Netz [W]</th>
+              <th>PV [W]</th>
+              <th>Bat [W]</th>
+              <th>Bat [SOC]</th>
+            </tr>
+      </table>
+</div>
+<div class="outer_frame">
+</p>
+ <button type="button" class="image-btn" onclick="window.location.href='dayaheadchart.html'"><img src="grid.png">DayAhead</button>  
+ <button type="button" class="image-btn" onclick="window.location.href='gridchart.html'"><img src="chart.png">Chart</button>  
+ <button type="button" class="image-btn" onclick="window.location.href='log.html'"><img src="file-list.png">Log</button>
+ <button type="button" class="image-btn" onclick="window.location.href='sgready.html'"><img src="sg_dia.png">SG-1<br><div style="color:yellow">%RULE_OFF%</div></button> 
+ <button type="button" class="image-btn" onclick="window.location.href='sgready.html'"><img src="sg_dia.png">SG-2<br><div style="color:yellow">%RULE_OFF2%</div></button> 
+</div>
+<div class="outer_frame">
+ <button type="button" class="image-btn" onclick="window.location.href='pvchart.html'"><img class="filter-white" src="pvpanel.png">PV</button>   
+ <button type="button" class="image-btn" onclick="window.location.href='battery.html'"><img src="battery.png">Batterie</button>  
+ <button type="button" class="image-btn" onclick="window.open('http://192.168.2.90')"><img  class="filter-white" src="heatpump.png">Luxtronik</button> 
+ <button type="button" class="image-btn" onclick="window.open('http://192.168.2.108/')"><img id="imgwb1" class="filter-off" src="wallbox.png">WB-1</button>
+ <button type="button" class="image-btn" onclick="window.open('http://192.168.2.108/index2.html')"><img id="imgwb2" class="filter-off" src="wallbox.png">WB-2</button>
+</div>
+<div class="outer_frame">
+ <button type="button" class="image-btn" onclick="window.location.href='meter.html'"><img src="meter.png">Meter</button> 
+ <button type="button" class="image-btn" onclick="window.open('http://192.168.2.23/#/Dashboard?room=3')"><img src="homeauto.png">Homeauto</button> 
+ <button type="button" class="image-btn" onclick="window.location.href='setup.html'"><img src="settings.png">Setup</button>   
+</div>
+ <script src="index.js"></script>
+</body>
+</html>
