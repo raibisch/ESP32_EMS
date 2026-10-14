@@ -401,7 +401,7 @@ char*  SMLdecode::readStatus()
 
 
 /* public */
-/// @brief my implementation for reading a Tibber device...adapt to your needs
+/// @brief Read Meter Data from ECOTRACKER; Tibber-Pulse; SML-Infrared-Input
 bool SMLdecode::read()
 {
    bool ret = true;
@@ -571,7 +571,7 @@ bool SMLdecode::read()
   {
     debug_printf("[SML  ] P:%d  1.8.0:%05.3f  2.8.0:%05.3f\r\n", _watt, _inputkWh, _outputkWh);
 #ifdef WEB_APP
-    AsyncWebLog.printf("[SML  ]P:%d In:%.1f Out:%.1f\r\n", getWatt(), getInputkWh(), getOutputkWh());
+    
  #endif
   }
   else

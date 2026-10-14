@@ -116,14 +116,18 @@
         responsive: true,
         maintainAspectRatio: false,
         scales: {
-          y: { max: scale_max},
+          y: { 
+              grid:{ color: 'white'},
+              ticks: { color: 'white'},
+              max: scale_max},
           B: {
             type: 'linear',
             position: 'right',
-            ticks: { beginAtZero: true, color: 'gray' },
-            grid: { display: false }
+            ticks: { beginAtZero: true, color: 'white'},
+            grid: { display: false}
           },
           C: { 
+            grid:{ color: 'white'},
             max: scale_max,
             position: 'hidden',
           },

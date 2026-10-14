@@ -28,7 +28,7 @@ const centerplugin_in =
           centerY = top + height / 2;  
 
           ctx.save(); // Save current context state  
-          ctx.font = 'bold 1.4em Arial'; // Font size and family    
+          ctx.font = 'bold 1.2em Arial'; // Font size and family    
           ctx.textAlign    = 'center'; // Center-align text  
           ctx.textBaseline = 'middle'; // Vertically center text 
           ctx.fillStyle    = 'rgba(255, 99, 132, 1)';
@@ -52,7 +52,7 @@ const centerplugin_out =
           centerX = left + width / 2;  
           centerY = top + height / 2;  
           ctx.save(); // Save current context state  
-          ctx.font = 'bold 1.3em Arial'; // Font size and family    
+          ctx.font = 'bold 1.2em Arial'; // Font size and family    
           ctx.textAlign    = 'center'; // Center-align text  
           ctx.textBaseline = 'middle'; // Vertically center text 
           ctx.fillStyle    =  'rgba(0, 255, 132, 1)';  // green grid selling

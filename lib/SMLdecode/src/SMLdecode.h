@@ -80,9 +80,9 @@ class SMLdecode
 
    bool read();
    //char* readStatus();
-   int16_t getWatt() {return _watt;};
-   double getInputkWh() {return _inputkWh;};
-   double getOutputkWh() {return _outputkWh;};
+   inline int16_t getWatt() {return _watt;};
+   inline double getInputkWh() {return _inputkWh;};
+   inline double getOutputkWh() {return _outputkWh;};
    inline bool getRequestTimeout() {if (timeout_count > MAXTIMEOUTCOUNT) {return true;}else{return false;}};
 
 };

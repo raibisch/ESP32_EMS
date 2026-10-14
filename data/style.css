@@ -1,11 +1,15 @@
 
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
 
 html {
   font-family:Arial, Helvetica, sans-serif;
   display: inline-block;
   margin: auto;
   text-align: center;
-  font-size:0.8rem;
+  font-size:0.7rem;
   min-width:140px;
 }
 
@@ -20,13 +24,14 @@ body{ font-weight: bold;
 }
 
 .outer_frame{
+   justify-content: space-between;
    float:inline-start;
    background-color: rgb(36, 36, 36);
    width:  98%;
-   margin: 5px;
+   margin: 0.4em;
    /*min-height: 500px;*/
    border-radius: 16px;
-   padding: 1px;
+   padding: 0.1em;
 }
 
 .space_frame{
@@ -38,30 +43,31 @@ body{ font-weight: bold;
 .left_frame{
    float:inline-start;
    background-color: rgb(36, 36, 36);
-   width:  50%;
-   margin-bottom: 5px;
-   margin-top: 5px;
-   border-radius: 16px;
+   width:  48%;
+   margin-bottom: 0.5em;
+   margin-top: 0.1em;
+   border-radius: 2em;
    max-height: 300px;
-   padding-bottom: 2%;
+   margin-left: 0.4em;
+   padding-bottom: 2em;
 }
 
 .right_frame{
    float: inline-end;
    background-color: rgb(36, 36, 36);
-   width:  50%;
-   margin-bottom: 5px;
-   margin-top: 5px;
-   border-radius: 16px;
+   width:  48%;
+   margin-bottom: 0.5em;
+   margin-top: 0.1em;
+   margin-right: 0.4em;
+   border-radius: 2em;
    max-height: 300px;
-   padding-bottom: 2%;
+   padding-bottom: 2em;
 }
 
 h2{
   padding:10px;
   color: lightgray;
 }
-
 
 
 .button, .buttonblue, .buttongreen, .buttonred, .buttonyellow, .buttonorange, .buttonlink { 
@@ -90,15 +96,14 @@ h2{
 
 .filter-blue
 {  
- 
-  filter: drop-shadow(0px 1000px rgb(19, 92, 248)); 
+  filter: drop-shadow(0px 1000px rgb(0, 81, 255)); 
   transform: translateY(-1000px); 
   animation: blinkingBackground 2s infinite;
 }
 
 .filter-green
 {  
-  filter:  drop-shadow(0px 1000px  rgb(6, 231, 6)); 
+  filter:  drop-shadow(0px 1000px  #00ff00); 
   transform: translateY(-1000px); 
 }
 
@@ -113,11 +118,6 @@ h2{
   filter:  drop-shadow(0px 1000px  rgb(199, 5, 238)); 
   transform: translateY(-1000px);  
 }
-
-
-
-
-
 
 
 .buttonsmall, .buttonsmallblue, .buttonsmallgreen, .buttonsmallred,  .buttonsmallorange {
@@ -345,7 +345,7 @@ hr{
   cursor: pointer;
   background: none;
   border: none;
-  padding: 3%;
+  padding: 0.4rem;
   text-align:center;
   color: white;
 }

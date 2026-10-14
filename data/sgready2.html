@@ -2,14 +2,14 @@
 <html>
 
 <head>
-  <title>SG-Ready</title>
+  <title>SG-Ready2</title>
   <meta content="width=device-width, initial-scale=1.0, user-scalable=yes" name="viewport">
   <link rel="stylesheet" type="text/css" href="style.css">
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 
 <body>
-  <h2>Set SG-Ready Mode</h2>
+  <h2>Set SG-Ready2 Mode </h2>
 
   <form id="sgset" action="" method="POST">
     <label>set-hour:</label>
@@ -23,15 +23,23 @@
     <input class="buttonsmallred"    type="submit" id="idsg4" name="sg4" value="SGR-4" onclick="submitSGR()">
     <input class="buttonsmall"       type="submit" id="idsg0" name="sg_off" value="SG-OFF" onclick="submitSGR()">  
   </form>
-  <div style="height: 10px;"> </div>
+  <div style="height: 10px;"> 
+    <div style="color:yellow"><h3>%RULE_OFF2%</h3></div>
+  </div> 
   <div style="height: 320px">
     <canvas id="myChart"></canvas>
   </div>
-  <h3>%RULE_OFF%</h3>
-  <button type="button" class="image-btn" onclick="window.location.href='index.html'"><img src="home.png">Home</button>
-  <button type="button" class="image-btn" onclick="submitReload()">                   <img src="reload.png">Reload</button>
-  <button type="button" class="image-btn" onclick="window.location.href='config.html'"><img src="settings.png">Setup</button>
-
+ 
+   <div class="outer_frame">
+   <button type="button" class="image-btn" onclick="window.location.href='index.html'"><img src="home.png">Home</button>
+   <button type="button" class="image-btn" onclick="submitReload()">                   <img src="reload.png">Reload</button>
+   <button type="button" class="image-btn" onclick="window.location.href='config.html'"><img src="settings.png">Setup</button>
+  </div>
+  <div class="outer_frame">
+   <button type="button" class="image-btn" onclick="window.location.href='sgready.html'"><img src="sg_dia.png">SG1 <span style="color:yellow">:%RULE_OFF%</span></button> 
+   <button type="button" class="image-btn" onclick="window.open('http://192.168.2.108/index2.html')"><img id="imgwb2" class="filter-off" src="wallbox.png">WB-2</button>
+  </div>
+ 
 
   <script type="text/javascript"> 
     function submitSGR() 
@@ -46,12 +54,12 @@
 
     function submitReload()
     {
-      document.getElementById('idsg').name  = "sgsreload2";
+      document.getElementById('idsg').name  = "sgsreload";
       form = document.getElementById('sgset');
       form.submit();
     }
 
-    var myStatus = "%SGMODE%";
+    var myStatus = "%SGMODE2%";
     if (myStatus == "sg1") {
       document.getElementById('idsg1').style.color = 'black';
     }
@@ -75,12 +83,17 @@
       yellow: 'orange',
       blue: 'blue',
     };
-
+      
     var xvar = ["00:00", "1:00", "2:00", "3:00", "4:00", "5:00", "6:00", "7:00", "8:00", "9:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00", "18:00", " 19:00", "20:00", "21:00", "22:00", "23:00"];
-    //var yvar = [%SGHOURMODE%];
-    // for debugging:
-    var yvar = [2, 2, 2, 2, 2, 2, 1, 2, 2, 2, 2, 2, 2, 3, 4, 2, 2, 2, 2, 2, 1, 1, 2, 2];
+    
+    //* release ----------------------------------------------------
+    var yvar = [%SGHOURMODE2%];
+    // ----------------------------------------------------*/
 
+    /* for debugging:
+    var yvar = [2, 2, 2, 2, 2, 2, 1, 2, 2, 2, 2, 2, 2, 3, 4, 2, 2, 2, 2, 2, 1, 1, 2, 2];
+    // ----------------------------------------------------------------------------*/
+     
     var verticalLinePlugin =
     {
       id: 'verticalLinePlugin',

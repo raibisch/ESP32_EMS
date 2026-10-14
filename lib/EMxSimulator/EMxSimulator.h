@@ -131,7 +131,7 @@ WiFiClient _wificlient;
    void sendUdpRPC();
    bool setData_AllPhase(int32_t watt, double grindIn, double grindOut);
    void setFilterFactor(double ffac) { filterFactor = ffac;};
-   inline void setPollRateSec(uint16_t pollRateSec) {pollRateMsec = pollRateSec * (unsigned long)1000U;};
+   inline void setPollRateSec(uint16_t pollRateSec) {pollRateMsec = (unsigned long) (pollRateSec * (unsigned long)1000U);};
 
    bool getRequestTimeout();
 };

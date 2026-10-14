@@ -69,16 +69,8 @@ void initHistory()
 */
    
    #define DEFAULT_SGREADY_MODE 2
-   #define DEFAULT_WALLBOX_AMPERE 6
+   #define DEFAULT_WALLBOX_WATT 1400
    
-   struct SG_HOUR_DATA
-   {
-    int ivar_dayahead = 0;  // Mittelwert aus 15min Day-Ahead-Werten oder direkt von awattar als Stundenwert
-    int ivar1 = DEFAULT_SGREADY_MODE; // SG-ready-mode
-    int ivar2 = DEFAULT_WALLBOX_AMPERE;
-    int ivar_setpoint = 10;
-    int ivar_batmode = 1;
-   };
 
    enum SG_RULEMODE
    {
@@ -87,7 +79,8 @@ void initHistory()
     SG_RULE_EPEX_HIGHHOUR, 
     SG_RULE_EPEX_LOWLIMIT,
     SG_RULE_EPEX_HIGHLIMIT,
-    SG_RULE_PV_PREDICT,  
+    SG_RULE_PV_PREDICT, 
+    SG_RULE_PV_PLUS,
     SG_RULE_BAT_OFFSET,    // Offset to Grid-Power to BATT
     SG_RULE_BAT_MIN_KW,   //  minimum grid-out for battery start
     SG_RULE_BAT_SET,      // Set Battery OFF=0  Auto=1
@@ -97,6 +90,16 @@ void initHistory()
    };
 
 
+
+   struct SG_HOUR_DATA
+   {
+    int ivar_dayahead = 0;  // Mittelwert aus 15min Day-Ahead-Werten oder direkt von awattar als Stundenwert
+    int ivar1 = DEFAULT_SGREADY_MODE; // SG-ready-mode
+    int ivar2 = DEFAULT_WALLBOX_WATT;
+    int ivar_setpoint = 10;
+    int ivar_batmode = 1;
+    SG_RULEMODE sgRule = SG_RULEMODE::SG_RULE_FIX;
+   };
 
   struct SG_HISTORY_PRICE_DATA
   {
@@ -114,18 +117,26 @@ void initHistory()
     uint32_t hour[24] {0};     // Hour-index  0..23
   };
 
+
+  // 15 x 1 Minute = 15min
+  #define PVPREDICT_MEAN_ARRAY_SIZE 15
+
   struct PVpredict
   {
-    int hourkW[24];
+    uint hourkW[24];
+    uint wattMeanArray[PVPREDICT_MEAN_ARRAY_SIZE] {0};
+    uint wattMean = 0;  // 15min Mittelwert
+    uint32_t wattMeanSum = 0;
+    uint16_t MeanCount = 0;
+    uint16_t MeanHead  = 0;
   };
-  
 
 
 class SmartGrid
 {
   public: 
-   bool bRule_OFF[2];
-   bool bChangeFlag[2];
+   bool bRule_OFF[2] {false};
+   bool bChangeFlag[2] {false};
  
   private:
    SmartGrid(); // private constructor
@@ -160,6 +171,7 @@ class SmartGrid
   protected:
     bool _initUpdate = true;
     uint16_t _loophourOld = 99;
+    uint16_t _loopminOld = 99;
     String sHourValueToday  = "";
     String sHourValueNext   = "";
     String sDateToday   = "00-00-0000";
@@ -175,7 +187,7 @@ class SmartGrid
    //Preferences nvsData;  //  by JG: new not testet  
 
    virtual float calcUserkWhPrice(float rawprice) {  /* define what to do*/ return 0;}; // override 
-   virtual void  setAppOutputFromRules(uint8_t hour){ /* define what do do*/};           // override
+   virtual void  setAppOutputFromRules(uint8_t sgix, uint8_t hour){ /* define what do do*/};           // override
 
   public:
      SmartGrid(const char sURL[]);
@@ -183,12 +195,15 @@ class SmartGrid
 
     int  getpvPredictkw(int hour); 
     void setpvPredictkw(int hour, int value); 
+    
+    int  getpvMean();
+    void updatepvMean(int value);
   
     // virtual functions
     virtual bool init();
     virtual bool downloadWebData(time_t* time_now, bool next);
     virtual bool getAppRules(){return false;};    // override !  
-    virtual void   loop(time_t* time_now);
+    virtual void loop(time_t* time_now);
     virtual float getUserkWhFixPrice() {return 30.0;}; // override !
 
     void calcHourPrice(time_t* time_now, float akt_kwh);
@@ -197,10 +212,16 @@ class SmartGrid
     bool calcSmartGridfromConfig(uint8_t ix, const char* psSGRule);
      
     //void setSmartGridRules();
-    bool setHour_iVar1(uint8_t ix, uint8_t hour, int var1);
-    int  getHour_iVar1(uint8_t ix, uint8_t hour);
-    bool setHour_iVar2(uint8_t ix, uint8_t hour, int var2);
-    int  getHour_iVar2(uint8_t ix, uint8_t hour);
+    bool setHour_iVar1(uint8_t sgix, uint8_t hour, int var1);
+    int  getHour_iVar1(uint8_t sgix, uint8_t hour);
+    bool setHour_iVar2(uint8_t sgix, uint8_t hour, int var2);
+    int  getHour_iVar2(uint8_t sgix, uint8_t hour);
+
+    SG_RULEMODE getHour_sgRule(uint8_t sgix, uint8_t hour) { if (hour >= SG_HOURSIZE)
+                                                            {return SG_RULEMODE::SG_RULE_UNVALID;}
+                                                            return smartgrid_hour_array[sgix][hour].sgRule; 
+                                                           };
+
 
     //void refreshWebData(bool b=true) { _initUpdate = b;};
     String getWebHourValueString(bool next);
@@ -212,7 +233,7 @@ class SmartGrid
     // todo 4.10.2025 15min DayAhead
     String calc1hMiddlefrom15mDayAhead(const char* ps15minDayAhead);
 
-    SG_HOUR_DATA smartgrid_hour[SG_HOURSIZE];
+    //SG_HOUR_DATA smartgrid_hour[SG_HOURSIZE];
 
     #define SG_HOUR_ARRAY_SIZE 2
     SG_HOUR_DATA smartgrid_hour_array[SG_HOUR_ARRAY_SIZE][SG_HOURSIZE];
@@ -228,7 +249,7 @@ class SmartGrid
 #endif 
 
 #ifdef CALC_HOUR_PV
-    void calcHourPV(time_t* time_now, uint32_t akt_wh_pv, uint32_t akt_wh_NetOut);
+    void calcHourPV(time_t* time_now,uint32_t akt_watt, uint32_t akt_wh_pv, uint32_t akt_wh_NetOut);
 #endif 
    
   #ifdef CALC_HOUR_ENERGYPRICE
@@ -261,4 +282,3 @@ class SmartGrid
 };
 
 #endif
-

@@ -23,15 +23,21 @@
     <input class="buttonsmallred"    type="submit" id="idsg4" name="sg4" value="SGR-4" onclick="submitSGR()">
     <input class="buttonsmall"       type="submit" id="idsg0" name="sg_off" value="SG-OFF" onclick="submitSGR()">  
   </form>
-  <div style="height: 10px;"> </div>
+  <div style="height: 10px;"> 
+    <div style="color:yellow"><h3>%RULE_OFF%</h3></div>
+  </div>
   <div style="height: 320px">
     <canvas id="myChart"></canvas>
   </div>
-  <div style="color:yellow"><h3>%RULE_OFF%</h3></div>
-  <button type="button" class="image-btn" onclick="window.location.href='index.html'"><img src="home.png">Home</button>
-  <button type="button" class="image-btn" onclick="submitReload()">                   <img src="reload.png">Reload</button>
-  <button type="button" class="image-btn" onclick="window.location.href='config.html'"><img src="settings.png">Setup</button>
-
+  <div class="outer_frame">
+   <button type="button" class="image-btn" onclick="window.location.href='index.html'"><img src="home.png">Home</button>
+   <button type="button" class="image-btn" onclick="submitReload()">                   <img src="reload.png">Reload</button>
+   <button type="button" class="image-btn" onclick="window.location.href='config.html'"><img src="settings.png">Setup</button>
+  </div>
+  <div class="outer_frame">
+   <button type="button" class="image-btn" onclick="window.location.href='sgready2.html'"><img src="sg_dia.png">SG2 <span style="color:yellow">:%RULE_OFF2%</span></button> 
+   <button type="button" class="image-btn" onclick="window.open('http://192.168.2.108/')"><img id="imgwb1" class="filter-off" src="wallbox.png">WB-1</button>
+  </div>
 
   <script type="text/javascript"> 
     function submitSGR() 

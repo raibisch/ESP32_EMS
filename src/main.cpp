@@ -100,7 +100,7 @@
 char spinners[] = "|/-\\";
 
 
-const char* SYS_Version = "V 1.1.0";
+const char* SYS_Version = "V 1.1.1";
 const char* SYS_CompileTime =  __DATE__;
 static String  SYS_IP = "0.0.0.0";
 
@@ -181,12 +181,11 @@ void inline initHistory()
 }
 
 
-
 #define NEW_RGBLEDWRITE
 
 /// @brief  set builtin LED
 /// @param i = HIGH / LOW
-void setLED(uint8_t i)
+inline void setLED(uint8_t i)
 {
 #if defined ESP32_S3_ZERO || defined ESP32_S3_DEVKIT
 if (i==0)
@@ -199,7 +198,6 @@ if (i==0)
     switch (neopixel_color)
     {
     case 'r': 
-
       //rgbLedWrite(NEOPIXEL,4,0,0);
       neopixelWrite(NEOPIXEL,4,0,0); // red
       break;
@@ -329,11 +327,21 @@ class VarStore final: public FileVarStore
    String varBAT_s_rule7     = "00,00,1,0,FIX";
    String varBAT_s_rule8     = "00,00,1,0,FIX";
 
+   String varSG1_s_url       = "";
+   String varSG2_s_url       = "";
 
-   String varSG_s_sg1       = "";        //  http://192.168.2.137/cm?cmnd=Backlog%20Power1%200%3BPower2%200   Tasmota Relais1=on, Relais2=off (replace % with & in config) switch Relais 1 and Relais 2     
-   String varSG_s_sg2       = "";        //  http://192.168.2.137/cm?cmnd=Power1%201 Tasmota Relais1 1 on    (replace % with & in config)
-   String varSG_s_sg3       = "";        //  http://192.168.2.137/cm?cmnd=Power1%200 Tasmota Relais1 2 off   ("                             ")
-   String varSG_s_sg4       = "";        //  http://192.168.2.137/cm?cmnd=Backlog%20Power1%201%3BPower2%200   Tasmota Relais1=on, Relais2=off (replace % with & in config) switch Relais 1 and Relais 2 
+
+   String varSG1_s_sg1       = "";        //  http://192.168.2.137/cm?cmnd=Backlog%20Power1%200%3BPower2%200   Tasmota Relais1=on, Relais2=off (replace % with & in config) switch Relais 1 and Relais 2     
+   String varSG1_s_sg2       = "";        //  http://192.168.2.137/cm?cmnd=Power1%201 Tasmota Relais1 1 on    (replace % with & in config)
+   String varSG1_s_sg3       = "";        //  http://192.168.2.137/cm?cmnd=Power1%200 Tasmota Relais1 2 off   ("                             ")
+   String varSG1_s_sg4       = "";        //  http://192.168.2.137/cm?cmnd=Backlog%20Power1%201%3BPower2%200   Tasmota Relais1=on, Relais2=off (replace % with & in config) switch Relais 1 and Relais 2 
+
+   String varSG2_s_sg1       = "";        //  http://192.168.2.137/cm?cmnd=Backlog%20Power1%200%3BPower2%200   Tasmota Relais1=on, Relais2=off (replace % with & in config) switch Relais 1 and Relais 2     
+   String varSG2_s_sg2       = "";        //  http://192.168.2.137/cm?cmnd=Power1%201 Tasmota Relais1 1 on    (replace % with & in config)
+   String varSG2_s_sg3       = "";        //  http://192.168.2.137/cm?cmnd=Power1%200 Tasmota Relais1 2 off   ("                             ")
+   String varSG2_s_sg4       = "";        //  http://192.168.2.137/cm?cmnd=Backlog%20Power1%201%3BPower2%200   Tasmota Relais1=on, Relais2=off (replace % with & in config) switch Relais 1 and Relais 2 
+
+
 #endif
 
 #ifdef CALC_HOUR_ENERGYPRICE
@@ -374,14 +382,15 @@ class VarStore final: public FileVarStore
       varPV_s_urlapi        = GetVarString(GETVARNAME(varPV_s_urlapi), "latitude=49.0&longitude=9.0&tilt=9&azimuth=12");
 #endif
 #ifdef SG_READY
-     varSG1_s_rule1        = GetVarString(GETVARNAME(varSG_s_rule1));
-     varSG1_s_rule2        = GetVarString(GETVARNAME(varSG_s_rule2));
-     varSG1_s_rule3        = GetVarString(GETVARNAME(varSG_s_rule3));
-     varSG1_s_rule4        = GetVarString(GETVARNAME(varSG_s_rule4));
-     varSG1_s_rule5        = GetVarString(GETVARNAME(varSG_s_rule5));
-     varSG1_s_rule6        = GetVarString(GETVARNAME(varSG_s_rule6));
-     varSG1_s_rule7        = GetVarString(GETVARNAME(varSG_s_rule7));
-     varSG1_s_rule8        = GetVarString(GETVARNAME(varSG_s_rule8));
+    
+     varSG1_s_rule1        = GetVarString(GETVARNAME(varSG1_s_rule1));
+     varSG1_s_rule2        = GetVarString(GETVARNAME(varSG1_s_rule2));
+     varSG1_s_rule3        = GetVarString(GETVARNAME(varSG1_s_rule3));
+     varSG1_s_rule4        = GetVarString(GETVARNAME(varSG1_s_rule4));
+     varSG1_s_rule5        = GetVarString(GETVARNAME(varSG1_s_rule5));
+     varSG1_s_rule6        = GetVarString(GETVARNAME(varSG1_s_rule6));
+     varSG1_s_rule7        = GetVarString(GETVARNAME(varSG1_s_rule7));
+     varSG1_s_rule8        = GetVarString(GETVARNAME(varSG1_s_rule8));
 
      varSG2_s_rule1        = GetVarString(GETVARNAME(varSG2_s_rule1));
      varSG2_s_rule2        = GetVarString(GETVARNAME(varSG2_s_rule2));
@@ -398,10 +407,19 @@ class VarStore final: public FileVarStore
      varBAT_s_rule4        = GetVarString(GETVARNAME(varBAT_s_rule4));
     
 
-     varSG_s_sg1          = GetVarString(GETVARNAME(varSG_s_sg1));
-     varSG_s_sg2          = GetVarString(GETVARNAME(varSG_s_sg2));
-     varSG_s_sg3          = GetVarString(GETVARNAME(varSG_s_sg3));
-     varSG_s_sg4          = GetVarString(GETVARNAME(varSG_s_sg4));
+     varSG1_s_url          = GetVarString(GETVARNAME(varSG1_s_url), "192.168.2.108/fetch?imax=");
+     varSG2_s_url          = GetVarString(GETVARNAME(varSG2_s_url), "192.168.2.108/fetch2?imax=");
+
+     varSG1_s_sg1          = GetVarString(GETVARNAME(varSG1_s_sg1));
+     varSG1_s_sg2          = GetVarString(GETVARNAME(varSG1_s_sg2));
+     varSG1_s_sg3          = GetVarString(GETVARNAME(varSG1_s_sg3));
+     varSG1_s_sg4          = GetVarString(GETVARNAME(varSG1_s_sg4));
+
+     varSG2_s_sg1          = GetVarString(GETVARNAME(varSG2_s_sg1));
+     varSG2_s_sg2          = GetVarString(GETVARNAME(varSG2_s_sg2));
+     varSG2_s_sg3          = GetVarString(GETVARNAME(varSG2_s_sg3));
+     varSG2_s_sg4          = GetVarString(GETVARNAME(varSG2_s_sg4));
+
 #endif
 #ifdef CALC_HOUR_ENERGYPRICE
      varCOST_f_fix       = GetVarFloat(GETVARNAME(varCOST_f_fix));
@@ -414,11 +432,10 @@ VarStore varStore;
 
 
 
-
 // SG-Ready --------------------------------------------------------------------------------
 #ifdef SG_READY
 // --------------------------------------------------------------------------------------------
-void setSGreadyOutput(uint8_t mode, int var2, uint8_t hour);
+void setSGreadyOutput(uint8_t sgix, uint8_t mode, int var2, uint8_t hour);
 
 /// Class  SmartGridGS from Base Class SmartGrid
 /// @brief SmartGrid with EPEX day-ahead price values ---------------------------------------
@@ -442,14 +459,32 @@ class SmartGridSG: public SmartGrid
     {
         setHour_iVar1(sgix, i,DEFAULT_SGREADY_MODE);
     }
-    calcSmartGridfromConfig(sgix, varStore.varSG1_s_rule1.c_str());
-    calcSmartGridfromConfig(sgix, varStore.varSG1_s_rule2.c_str());
-    calcSmartGridfromConfig(sgix, varStore.varSG1_s_rule3.c_str());
-    calcSmartGridfromConfig(sgix, varStore.varSG1_s_rule4.c_str());
-    calcSmartGridfromConfig(sgix, varStore.varSG1_s_rule5.c_str());
-    calcSmartGridfromConfig(sgix, varStore.varSG1_s_rule6.c_str()); 
-    calcSmartGridfromConfig(sgix, varStore.varSG1_s_rule7.c_str());
-    calcSmartGridfromConfig(sgix, varStore.varSG1_s_rule8.c_str()); 
+
+    if (sgix == 0)
+    {
+     debug_println("*** getAppRules SG1");
+     calcSmartGridfromConfig(sgix, varStore.varSG1_s_rule1.c_str());
+     calcSmartGridfromConfig(sgix, varStore.varSG1_s_rule2.c_str());
+     calcSmartGridfromConfig(sgix, varStore.varSG1_s_rule3.c_str());
+     calcSmartGridfromConfig(sgix, varStore.varSG1_s_rule4.c_str());
+     calcSmartGridfromConfig(sgix, varStore.varSG1_s_rule5.c_str());
+     calcSmartGridfromConfig(sgix, varStore.varSG1_s_rule6.c_str()); 
+     calcSmartGridfromConfig(sgix, varStore.varSG1_s_rule7.c_str());
+     calcSmartGridfromConfig(sgix, varStore.varSG1_s_rule8.c_str()); 
+    }
+    else
+    {
+     debug_println("*** getAppRules SG2");
+     calcSmartGridfromConfig(sgix, varStore.varSG2_s_rule1.c_str());
+     calcSmartGridfromConfig(sgix, varStore.varSG2_s_rule2.c_str());
+     calcSmartGridfromConfig(sgix, varStore.varSG2_s_rule3.c_str());
+     calcSmartGridfromConfig(sgix, varStore.varSG2_s_rule4.c_str());
+     calcSmartGridfromConfig(sgix, varStore.varSG2_s_rule5.c_str());
+     calcSmartGridfromConfig(sgix, varStore.varSG2_s_rule6.c_str()); 
+     calcSmartGridfromConfig(sgix, varStore.varSG2_s_rule7.c_str());
+     calcSmartGridfromConfig(sgix, varStore.varSG2_s_rule8.c_str());
+    }
+
     return true;
   }
   
@@ -462,20 +497,43 @@ class SmartGridSG: public SmartGrid
    return true;
   }
 
-
-  // TODO: auswertung von ix (z.Z. nur index 0 )
   
   /// @brief set hour output for Application
   /// @param hour 
-  void setAppOutputFromRules(uint8_t hour) final
+  void setAppOutputFromRules(uint8_t sgix, uint8_t hour) final
   {
-    if (bRule_OFF[0] == false)
+    if ((bRule_OFF[0] == false) && (sgix == 0))
     {
-      int ix = 0;
-      setSGreadyOutput(this->getHour_iVar1(0,hour), this->getHour_iVar2(0,hour), 24);
-
+      if (this->getHour_sgRule(0,hour) == SG_RULEMODE::SG_RULE_PV_PLUS)
+      {
+        AsyncWebLog.printf("[PVplus] SG0 PV-Mean: %dW\r\n", this->getpvMean());
+        // TODO !! Wert an Wallbox ausgeben
+      }
+      else
+      {
+        setSGreadyOutput(0,this->getHour_iVar1(0,hour), this->getHour_iVar2(0,hour), 24);
+      }
+    }
+    else
+    if ((bRule_OFF[1] == false) && (sgix == 1))
+    {
+      if (this->getHour_sgRule(1,hour) == SG_RULEMODE::SG_RULE_PV_PLUS)
+      {
+        AsyncWebLog.printf("[PVplus] SG1 PV-Mean:%dW\r\n", this->getpvMean());
+        // TODO !! Wert an Wallbox 2 ausgeben
+      }
+      else
+      {
+        setSGreadyOutput(0,this->getHour_iVar1(1,hour), this->getHour_iVar2(1,hour), 24);
+      }
+      
     }
   }
+
+
+
+
+  // https://www.e-netz-suedhessen.de/fileadmin/download/preisblatt_strom.pdf
 
   #define MWSTR 0.19
   /// @brief your individual calculation for Enduserprice in Euro-Cent (here: aWATTar DE)
@@ -483,11 +541,10 @@ class SmartGridSG: public SmartGrid
   /// @return 
   float calcUserkWhPrice(float rawprice)
   {
-
   // tadoPlus    = 1.785; // tado Aufschlag inc. MwSt
-  // NetzEntgelt = 6.700; // Netzentgelt
+  // NetzEntgelt = 6.700; // Netzentgelt    inc. MwSt
   // Abgaben     = 7.516; // Umlagen, Abgaben, Steuern
-  // ---> Summe  = 16.001
+  // ---> Summe  = 16.001cnt   dieser Wert ist in 'varCost_f_fix' definiert
   float fpriceUser = rawprice / 10.0;
   fpriceUser =  fpriceUser*1.19 + varStore.varCOST_f_fix;
   
@@ -507,6 +564,59 @@ SmartGridSG smartgridSG(URL_EPEX_DATA);
 // {"latitude":49.88,"longitude":8.959999,"generationtime_ms":0.0476837158203125,"utc_offset_seconds":7200,"timezone":"Europe/Berlin","timezone_abbreviation":"GMT+2","elevation":211.0,"hourly_units":{"time":"iso8601","global_tilted_irradiance_instant":"W/m²"},
 // "hourly":{"time":["2025-07-28T00:00","2025-07-28T01:00","2025-07-28T02:00","2025-07-28T03:00","2025-07-28T04:00","2025-07-28T05:00","2025-07-28T06:00","2025-07-28T07:00","2025-07-28T08:00","2025-07-28T09:00","2025-07-28T10:00","2025-07-28T11:00","2025-07-28T12:00","2025-07-28T13:00","2025-07-28T14:00","2025-07-28T15:00","2025-07-28T16:00","2025-07-28T17:00","2025-07-28T18:00","2025-07-28T19:00","2025-07-28T20:00","2025-07-28T21:00","2025-07-28T22:00","2025-07-28T23:00"],
 // "global_tilted_irradiance_instant":[0.0,0.0,0.0,0.0,0.0,0.0,0.1,33.7,95.8,157.3,280.1,419.9,471.6,336.0,201.4,387.1,383.9,333.8,200.6,176.2,48.2,3.7,0.0,0.0]}}
+
+/* KI umrechnung UTC
+
+#include <time.h>
+// 1. Zeitkonfiguration für Deutschland/Österreich (inkl. automatischer Sommerzeit)
+const char* TZ_INFO = "CET-1CEST,M3.5.0,M10.5.0"; 
+
+void setup() {
+  Serial.begin(115200);
+  
+  // WLAN-Verbindung aufbauen (für NTP-Zeitsynchronisation notwendig)
+  WiFi.begin("DEINE_WLAN_SSID", "DEIN_WLAN_PASSWORT");
+  while (WiFi.status() != WL_CONNECTED) { delay(500); }
+
+  // Interne Uhr des ESP32 per NTP synchronisieren
+  configTzTime(TZ_INFO, "pool.ntp.org", "time.nist.gov");
+  
+  // Warten, bis die Zeit geladen wurde
+  struct tm timeinfo;
+  while (!getLocalTime(&timeinfo)) { delay(500); }
+}
+
+void loop() {
+  struct tm timeinfo;
+  if (getLocalTime(&timeinfo)) {
+    // Aktuelle lokale Epochensekunden holen
+    time_t jetzt_sekunden = mktime(&timeinfo);
+
+    // Sekunden abziehen, die seit Mitternacht vergangen sind
+    time_t mitternacht_sekunden = jetzt_sekunden - (timeinfo.tm_hour * 3600 + timeinfo.tm_min * 60 + timeinfo.tm_sec);
+
+    // In aWATTar-Format konvertieren (Millisekunden auf UTC-Basis)
+    // Da mktime() bereits die lokale Zeitzone einbezieht, müssen wir den UTC-Offset korrigieren
+    // timeinfo.tm_gmtoff enthält auf dem ESP32 automatisch den aktuellen Offset in Sekunden (Winter +3600, Sommer +7200)
+    time_t mitternacht_utc_sekunden = mitternacht_sekunden - timeinfo.tm_gmtoff;
+    long long awattar_start_timestamp = (long long)mitternacht_utc_sekunden * 1000;
+
+    // Ausgabe der API-Url für die Abfrage ab heute 0:00 Uhr
+    Serial.print("HTTP-Abfrage-URL: ");
+    Serial.print("https://awattar.de");
+    // Hinweis: Für die serielle Ausgabe von long long wird ein Cast oder eine Hilfsfunktion benötigt
+    Serial.println((unsigned long)(awattar_start_timestamp / 1000) * 1000); 
+  }
+  
+  delay(60000); // Einmal pro Minute prüfen
+}
+
+// Mitternacht-Berechnung: Zieht die Stunden, Minuten und Sekunden der aktuellen lokalen Uhrzeit von den Gesamtekunden ab, 
+// um exakt auf 00:00:00 Uhr lokaler Zeit zu springen.
+
+
+*/
+
 
 /// @brief SmartGrid with EPEX day-ahead price values
 class SmartGridPV : public SmartGrid
@@ -547,8 +657,6 @@ bool downloadWebData(time_t* t_now, bool next)
   struct tm *now_tm = localtime(t_now);
   char output_day[11];
  
-  // Set Data-Time String for GET
-  // day-ahead !!
   if (next)
   {
     time_t nextday = *t_now + 86400;
@@ -656,9 +764,16 @@ bool downloadWebData(time_t* t_now, bool next)
 void loop(time_t* time_now)
 {
    _looptime_now_tm = localtime(time_now);
+   
+    // get min for meantime
+    if ((_loopminOld != _looptime_now_tm->tm_min))
+    {
+      _loopminOld = _looptime_now_tm->tm_min;
+    }
     
-    // get Date every hour + 3min
-    if ((_loophourOld != _looptime_now_tm->tm_hour) && (_looptime_now_tm->tm_min ==3))
+
+    // get Date every hour + 1min
+    if ((_loophourOld != _looptime_now_tm->tm_hour) && (_looptime_now_tm->tm_min ==1))
     {
       _loophourOld = _looptime_now_tm->tm_hour;
       _initUpdate = true;
@@ -686,6 +801,7 @@ SmartGridPV smartgridPVPredict(URL_OPEN_METEO);
 
 
 
+
 // ----------- main functions --------------------------------------------------------
 
 /// @brief  REST message to a web-device instaed of switching a Relais-Output-Pin
@@ -694,16 +810,15 @@ SmartGridPV smartgridPVPredict(URL_OPEN_METEO);
 bool sendSGreadyURL(String s)
 {
   HTTPClient http;
-
   http.setConnectTimeout(500); // 13.03.2025 fix: if url not found or down
   if (s.startsWith("http:") == false)
   {
-    debug_printf      ("** ERROR/WARN: SGready URL not valid: '%s '\r\n",s.c_str());
-    AsyncWebLog.printf("** ERROR/WARN: SGready URL not valid: '%s '\r\n",s.c_str());
+    debug_printf      ("[WARN]: SGreadyURL not valid: '%s '\r\n",s.c_str());
+    AsyncWebLog.printf("[WARN]: SGreadyURL not valid: '%s '\r\n",s.c_str());
     return false;   
   }
 
-  AsyncWebLog.printf("sendSGreadURL:%s\r\n", s.c_str());
+  AsyncWebLog.printf("[SGReady] sendSGreadURL:%s\r\n", s.c_str());
   int getlength;
   s.replace('#','%'); // because %xxx% is used as html insert marker
   http.begin(s);
@@ -714,7 +829,7 @@ bool sendSGreadyURL(String s)
     getlength = http.getSize();
     if (getlength > 0)
     {
-      debug_printf("send OK: SG ready url: %s\r", s.c_str());
+      debug_printf("send OK: SG ready url: %s\r\n", s.c_str());
       AsyncWebLog.printf("send OK: SG ready url: %s\r\n", s.c_str());
       http.end();
       return true;
@@ -732,21 +847,83 @@ bool sendSGreadyURL(String s)
 }
 
 
+/// @brief Helper function for setSGreadyOutpu
+/// @param sgix 
+/// @param mode 
+/// @return 
+String getValueFromSGMode(uint8_t sgix, uint8_t mode)
+{
+  String sRet="";
+
+  if (sgix == 0)
+  {
+    switch (mode)
+    {
+     case 0:
+     case 1:
+       setcolor('b');
+       sRet = varStore.varSG1_s_sg1;
+      break;
+     case 2:
+      setcolor('g');
+      sRet = varStore.varSG1_s_sg2;
+      break;
+     case 3:
+      setcolor('y');
+      sRet = varStore.varSG1_s_sg3;
+      break;
+     case 4:
+      setcolor('r');
+      sRet = varStore.varSG1_s_sg4;
+      break;  
+     default:
+      break;
+  }
+ }
+ else
+ {
+   switch (mode)
+   {
+    case 0:
+    case 1:
+       setcolor('b');
+       sRet = varStore.varSG2_s_sg1;
+      break;
+    case 2:
+      setcolor('g');
+      sRet = varStore.varSG2_s_sg2;
+      break;
+    case 3:
+      setcolor('y');
+      sRet = varStore.varSG2_s_sg3;
+      break;
+    case 4:
+      setcolor('r');
+      sRet = varStore.varSG2_s_sg4;
+      break;  
+    default:
+      break;
+   }
+ }
+ return sRet;
+
+}
+
+
 /// @brief 
 /// @param mode SmartGrid-Mode
 /// @param h    hour to set SmartGrid-Mode
-void setSGreadyOutput(uint8_t mode, int var2, uint8_t hour)
+void setSGreadyOutput(uint8_t sgix, uint8_t mode, int var2, uint8_t hour)
 {
   if (hour > 23)
   { hour = ntpclient.getTimeInfo()->tm_hour;}
-  debug_printf("SetSGSGreadyOutput: %d hour:%d\r\n",mode, hour);
+  debug_printf("*** SetSGready0%d Output: %d hour:%d\r\n",sgix+1, mode, hour);
 #ifdef WEB_APP
-  AsyncWebLog.printf("SGreadyMode: %d  hour:%d\r\n",mode, hour);   
+  AsyncWebLog.printf("[SGReady] SG0%d Output: %d  hour:%d\r\n",sgix+1, mode, hour);   
 #endif
   
-  int ix = 0;
-  smartgridSG.setHour_iVar1(0,hour, mode); // override if value has changed
-  smartgridSG.setHour_iVar2(0,hour,var2);
+  smartgridSG.setHour_iVar1(sgix,hour, mode); // override if value has changed
+  smartgridSG.setHour_iVar2(sgix,hour,var2);
   //String sURL;
   //sURL.reserve(50);
   
@@ -756,37 +933,29 @@ void setSGreadyOutput(uint8_t mode, int var2, uint8_t hour)
     return;
   }
   
-  switch (mode)
+  String sURL ="";
+  String sVal="";
+
+  if (sgix == 0)
   {
-  case 0:
-  case 1:
-    setcolor('b');
-    sendSGreadyURL(varStore.varSG_s_sg1);
-    //setRelay(1,1);
-    //setRelay(2,0);
-    
-    break;
-  case 2:
-    setcolor('g');
-    sendSGreadyURL(varStore.varSG_s_sg2);
-    //setRelay(1,0);
-    //setRelay(2,0);
-    break;
-  case 3:
-    setcolor('y');
-    sendSGreadyURL(varStore.varSG_s_sg3);
-    //setRelay(1,0);
-    //setRelay(2,1);
-    break;
-  case 4:
-    setcolor('r');
-    sendSGreadyURL(varStore.varSG_s_sg4);
-    //setRelay(1,1);
-    //setRelay(2,1);
-    break;  
-  default:
-    break;
+    sURL = varStore.varSG1_s_url;
+
   }
+  else
+  {
+    sURL = varStore.varSG2_s_url;
+  }
+  sURL += getValueFromSGMode(sgix, mode);
+
+
+  if (sURL.length() < 4)
+  {
+    debug_printf("[ERROR] URL not defined at: 'varSG%d_s_sg' \r\n",sgix+1);
+    return;
+  }
+ 
+  sendSGreadyURL(sURL);
+  
 }
 
 /// @brief 
@@ -950,7 +1119,7 @@ void fetchCSV_Wallbox(const char* url)
   pos1 = sPayload.indexOf(',', pos2);
   pos2 = sPayload.indexOf(',', pos1+1);
   String sStatus  = sPayload.substring(pos1+1, pos2);
-  if (sURL.indexOf("h2") > 0)
+  if (sURL.indexOf("fetch2") > 0)
   {
     debug_printf      ("[WBox2]<-:%skW state:%s\r\n",sVal.c_str(), sStatus.c_str());
     AsyncWebLog.printf("[Wbox2]<-:%skW state:%s\r\n",sVal.c_str(), sStatus.c_str());
@@ -1140,10 +1309,11 @@ void testWiFiReconnect()
       {
         histRestartCount++;
         hist.putInt("restart",histRestartCount);
-        WiFi.reconnect();
+
+        //WiFi.reconnect();
         // Force reconnect without freezing the main loop execution
-        //WiFi.disconnect();
-        //WiFi.begin(varStore.varWIFI_s_ssid, varStore.varWIFI_s_password);
+        WiFi.disconnect();
+        WiFi.begin(varStore.varWIFI_s_ssid, varStore.varWIFI_s_password);
         setcolor('y');
         setLED(1);
       }
@@ -1235,12 +1405,16 @@ String setHtmlVar(const String& var)
      sFetch += "\nFreeHeap   :";
      sFetch += String(ESP.getFreeHeap());
   #endif
+
 #ifdef CALC_HOUR_PV
-    sFetch += "\r\n PV-Predict:\n";
+    sFetch += "\n\nPV-Mean15:";
+    sFetch += String(smartgridSG.getpvMean());
+ 
+    sFetch += "\r\nPV-Predict:\n";
     sFetch += smartgridPVPredict.getWebHourValueString(false);
 #endif
 #ifdef API_AWATTAR
-     sFetch += "\r\n Tado-Price:\n";
+     sFetch += "\r\nTado-Price:\n";
     for (size_t i = 0; i < 24; i++)
     {
       float f = float(smartgridSG.unsorted_userhour_price[i]) / 10.0;
@@ -1295,6 +1469,10 @@ String setHtmlVar(const String& var)
      return String(varStore.varPV_f_factor,5);
   }
   else
+  if (var == "PV_MEAN")
+  {
+    return String(smartgridSG.getpvMean());
+  }
 #endif
 #ifdef SG_READY
  if (var == "SGMODE")
@@ -1344,6 +1522,7 @@ String setHtmlVar(const String& var)
     return "";
   }
   else
+
   if (var == "SGHOURMODE")
   {
     for (size_t i = 0; i < SG_HOURSIZE; i++)
@@ -1358,11 +1537,26 @@ String setHtmlVar(const String& var)
     return sFetch;
   }
   else
+   if (var == "SGHOURMODE2")
+  {
+    for (size_t i = 0; i < SG_HOURSIZE; i++)
+    {
+      sFetch += smartgridSG.getHour_iVar1(1,i); 
+      if (i < SG_HOURSIZE-1)
+      {
+        sFetch += ',';
+      }
+    }
+    //sFetch += '0';
+    return sFetch;
+  }
+  else
+
   if (var == "RULE_OFF")
   {
     if (smartgridSG.bRule_OFF[0])
     {
-      return "RULE-OFF!";
+      return "OFF!";
     }
   }
   else
@@ -1370,7 +1564,7 @@ String setHtmlVar(const String& var)
   {
     if (smartgridSG.bRule_OFF[1])
     {
-      return "RULE-OFF2!";
+      return "OFF!";
     }
   }
 #endif
@@ -1506,6 +1700,11 @@ void initWebServer()
    request->send(myFS, "/sgready.html", String(), false, setHtmlVar);
   });
 
+  webserver.on("/sgready2.html",          HTTP_GET, [](AsyncWebServerRequest *request)
+  {
+   request->send(myFS, "/sgready2.html", String(), false, setHtmlVar);
+  });
+
 
   webserver.on("/sgbattery.html",          HTTP_GET, [](AsyncWebServerRequest *request)
   {
@@ -1621,7 +1820,7 @@ void initWebServer()
     sFetch += ','; 
     sFetch += String(sungrowModbus.getEnergy_total_wh());  //  9 = Energy Total
   #else
-    sFetch += ",0,0,0";
+    sFetch += ",1,1,1";
   #endif
     sFetch += ',';
     sFetch += _powerHeatpump;                          // 10= Heatpump
@@ -1631,6 +1830,10 @@ void initWebServer()
 #if EXT_WALLBOX_COUNT == 2
     sFetch += ',';
     sFetch += (int)(_powerWallbox2.toFloat() * 1000);  // 12 = Wallbox2
+    sFetch += ',';
+    sFetch += _statusWallbox;                          // 13 = Status-Wallbox
+    sFetch += ',';
+    sFetch += _statusWallbox2;                         // 14 = Status-Wallbox
 #endif
     sFetch += ",end1,0,0,0,0,0,0,0,0,0,end2";     // for more values  
   
@@ -1697,25 +1900,25 @@ void initWebServer()
   if (sArg == "sg1")
   {
     smartgridSG.bChangeFlag[0] = true;
-     setSGreadyOutput(1,0, ihour);
+     setSGreadyOutput(0,1,0, ihour);
   }
   else
   if (sArg == "sg2")
   {
      smartgridSG.bChangeFlag[0] = true;
-     setSGreadyOutput(2,0, ihour);
+     setSGreadyOutput(0,2,0, ihour);
   }
   else
   if (sArg == "sg3")
   {
      smartgridSG.bChangeFlag[0] = true;
-     setSGreadyOutput(3,0, ihour);
+     setSGreadyOutput(0,3,0, ihour);
   }
   else
   if (sArg == "sg4")
   {
      smartgridSG.bChangeFlag[0] = true;
-     setSGreadyOutput(4,0, ihour);
+     setSGreadyOutput(0,4,0, ihour);
   }
   else
   if (sArg == "sg_off")
@@ -1727,23 +1930,70 @@ void initWebServer()
   {
    smartgridSG.bChangeFlag[0] = false;
    smartgridSG.bRule_OFF[0] = false;
-   debug_println("sgsreload");
+   debug_println("sg01 sreload");
    smartgridSG.getAppRules(); 
-   smartgridSG.setAppOutputFromRules(ntpclient.getTimeInfo()->tm_hour);
+   smartgridSG.setAppOutputFromRules(0,ntpclient.getTimeInfo()->tm_hour);
 
   }
-   if (sArg == "sgsreload2")
+  
+  request->send(myFS, "/sgready.html", String(), false, setHtmlVar); 
+ });
+
+ 
+ 
+ webserver.on("/sgready2.html",          HTTP_POST, [](AsyncWebServerRequest *request)
+ {
+  uint8_t i = 0;
+  int ihour  = request->arg(i).toInt();
+  const String sArg = request->argName(0);
+  debug_printf(      "sgready2 POST: arg: %s  value:%d\r\n",sArg.c_str(), ihour);
+  AsyncWebLog.printf("sgready2 POST: arg: %s  value:%d\r\n",sArg.c_str(), ihour);
+
+  //smartgridSG.bRule_OFF = true; // Test 22.07.2025 (do not change if manual set)
+
+  if (sArg == "sg1")
   {
-    smartgridSG.bChangeFlag[1] = false;
+    smartgridSG.bChangeFlag[1] = true;
+     setSGreadyOutput(1,1,0, ihour);
+  }
+  else
+  if (sArg == "sg2")
+  {
+     smartgridSG.bChangeFlag[1] = true;
+     setSGreadyOutput(1,2,0, ihour);
+  }
+  else
+  if (sArg == "sg3")
+  {
+     smartgridSG.bChangeFlag[1] = true;
+     setSGreadyOutput(1,3,0, ihour);
+  }
+  else
+  if (sArg == "sg4")
+  {
+     smartgridSG.bChangeFlag[1] = true;
+     setSGreadyOutput(1,4,0, ihour);
+  }
+  else
+  if (sArg == "sg_off")
+  {
+    smartgridSG.bRule_OFF[1] = true;
+  }
+  else 
+  if (sArg == "sgsreload")
+  {
+   smartgridSG.bChangeFlag[1] = false;
    smartgridSG.bRule_OFF[1] = false;
    debug_println("sgsreload2");
    smartgridSG.getAppRules(); 
-   smartgridSG.setAppOutputFromRules(ntpclient.getTimeInfo()->tm_hour);
+   smartgridSG.setAppOutputFromRules(1,ntpclient.getTimeInfo()->tm_hour);
 
   }
-
-  request->send(myFS, "/sgready.html", String(), false, setHtmlVar); 
+  
+  request->send(myFS, "/sgready2.html", String(), false, setHtmlVar); 
  });
+
+
 
  /// new: set Battery
  webserver.on("/battery.html",          HTTP_POST, [](AsyncWebServerRequest *request)
@@ -1867,9 +2117,9 @@ AsyncWebLog.printf("****** INIT END ***** %s\r\n", ntpclient.getTimeString());
 }
 
 
-const unsigned long   TimerFastDuration   = 900;
+const unsigned long   TimerFastDuration   = 950;
 unsigned long   TimerFast = 0;
-const unsigned long   TimerSlowDuration   = 2100;   
+const unsigned long   TimerSlowDuration   = 2010;   
 unsigned long   TimerSlow = 0;
 ////////////////////////////////////////////////
 /// @brief loop
@@ -1899,14 +2149,13 @@ void loop()
    }
     
    
-  
 #ifdef SUNGROW_MODBUS
    sungrowModbus.poll();
 #endif
 #ifdef CALC_HOUR_PV
    smartgridPVPredict.calcHourkWh(&tt, smldecoder.getInputkWh());
  #ifdef SUNGROW_MODBUS
-   smartgridPVPredict.calcHourPV(&tt, sungrowModbus.getEnergy_day_wh(), smldecoder.getOutputkWh()*1000);
+   smartgridPVPredict.calcHourPV(&tt,sungrowModbus.getPower_act1_w(), sungrowModbus.getEnergy_day_wh(), smldecoder.getOutputkWh()*1000);
  #endif
    smartgridPVPredict.loop(&tt);
 #endif
@@ -1929,24 +2178,7 @@ void loop()
    smldecoder.read();  // slow update for reading from external EM1 Simulation
 #endif
 
-  AsyncWebLog.printf("[RULE_OFF]:SG1:%d SG2:%d %s\r\n", smartgridSG.bRule_OFF[0], smartgridSG.bRule_OFF[1], ntpclient.getTimeString());
-  }// ----end TimerSlowDuration ---------------------------------------------
 
-  // --- TimerFastDuration --------------------------------------------------
-  if (currentMillis - TimerFastDuration > TimerFast)
-  {
-    TimerFast = currentMillis;
-
-#if defined SML_TASMOTA || defined SML_TIBBER || defined SML_SERIAL
-    smldecoder.read();
-#endif 
-
-#if (defined EM1_UDP_SIMULATION) 
-    shellyEMx.setData_AllPhase(smldecoder.getWatt(),smldecoder.getInputkWh(),smldecoder.getOutputkWh());
-#endif
-#ifdef ECOTRACK_SIMULATION
-    ecotrack.setData_AllPhase(smldecoder.getWatt(),smldecoder.getInputkWh(),smldecoder.getOutputkWh());
-#endif
 
 #if (defined EM1_UDP_SIMULATION) 
     if (shellyEMx.getRequestTimeout()) 
@@ -1964,8 +2196,30 @@ void loop()
 #endif
     {
       setcolor('g');
-      blinkLED();
     }
+  AsyncWebLog.printf("[R-OFF]:SG1:%d SG2:%d %s\r\n", smartgridSG.bRule_OFF[0], smartgridSG.bRule_OFF[1], ntpclient.getTimeString());
+  AsyncWebLog.printf("[SML  ]P:%d In:%.1f Out:%.1f\r\n", smldecoder.getWatt(), smldecoder.getInputkWh(), smldecoder.getOutputkWh());
+  }// ----end TimerSlowDuration ---------------------------------------------
+
+
+  // --- TimerFastDuration --------------------------------------------------
+  if (currentMillis - TimerFastDuration > TimerFast)
+  {
+    TimerFast = currentMillis;
+
+#if defined SML_TASMOTA || defined SML_TIBBER || defined SML_SERIAL
+    smldecoder.read();
+#endif 
+
+#if (defined EM1_UDP_SIMULATION) 
+    shellyEMx.setData_AllPhase(smldecoder.getWatt(),smldecoder.getInputkWh(),smldecoder.getOutputkWh());
+#endif
+#ifdef ECOTRACK_SIMULATION
+    ecotrack.setData_AllPhase(smldecoder.getWatt(),smldecoder.getInputkWh(),smldecoder.getOutputkWh());
+#endif
+
+  blinkLED();
+  
  
   } //  ----- end TimerFastDuration --------------------------------------------
 

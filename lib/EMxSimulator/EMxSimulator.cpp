@@ -29,16 +29,22 @@ double EMxSimulator::round2(double value) {
   }
   
 
+//#define FILTER_POWER_ON  
+
+#ifdef FILTER_POWER_ON
 static double powerOld=0;
+#endif
+
 /// @brief set Power (Watt)
 /// @param totalPower 
-void EMxSimulator::setPowerData(int32_t totalPower) 
+inline void EMxSimulator::setPowerData(int32_t totalPower) 
 {
   // for Shelly EM1
 
   double powerFilterValue = totalPower;
 
   
+  /*
   if ((abs(totalPower*filterFactor) >= 12))
   {
      powerFilterValue = totalPower * filterFactor;
@@ -47,8 +53,9 @@ void EMxSimulator::setPowerData(int32_t totalPower)
   {
     powerFilterValue = totalPower;
   }
+  */
   
-  
+#ifdef FILTER_POWER_ON  
   //* alternativ mit Mittelwert filtern
   if ((abs(totalPower) >= 500))
   {
@@ -56,6 +63,7 @@ void EMxSimulator::setPowerData(int32_t totalPower)
   }
   powerOld = totalPower;
   //*/
+#endif
 
   // unitl now only simulation for Shelly-EM1 (sum phase)
   TotalPower.power_raw          = round2(totalPower);
@@ -87,7 +95,8 @@ void EMxSimulator::setPowerData(int32_t totalPower)
 /// @brief set energy data sum for all phase
 /// @param totalEnergyGridSupply  
 /// @param totalEnergyGridFeedIn 
-void EMxSimulator::setEnergyData(double totalEnergyGridSupply, double totalEnergyGridFeedIn) {
+inline void EMxSimulator::setEnergyData(double totalEnergyGridSupply, double totalEnergyGridFeedIn) 
+{
   for (int i = 0; i <= 2; i++) {
     PhaseEnergy[i].consumption = round2(totalEnergyGridSupply * 0.3333);
     PhaseEnergy[i].gridfeedin = round2(totalEnergyGridFeedIn * 0.3333);
@@ -157,7 +166,8 @@ void EMxSimulator::rpcWrapper() {
   serializeJson(jsonResponse, serJsonResponse);
 }
 
-void EMxSimulator::sendUdpRPC() {
+void EMxSimulator::sendUdpRPC() 
+{
 
   if (lastRequest != RequestType::GET_NO_REQUEST )
   {
@@ -304,7 +314,7 @@ void EMxSimulator::loop()
 	parseUdpRPC();
   
   // sofort Antwort
-  sendUdpRPC();
+  //sendUdpRPC();
 
   // verzoegerte Antwort
   //pollRateMsec = 800;
