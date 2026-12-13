@@ -286,8 +286,8 @@ bool SmartGrid::calcSmartGridfromConfig(uint8_t sgix, const char* psSGRule)
          //debug_println("RULE: PV_PREDICT");
          rule = SG_RULE_PV_PREDICT;
       }
-       else
-      if (sgRuleMode.index_of("PV_") >= 0)
+      else
+      if (sgRuleMode.index_of("PV_PLUS") >= 0)
       {
          //debug_println("RULE: PV_PLUS");
          rule = SG_RULE_PV_PLUS;
@@ -318,9 +318,9 @@ bool SmartGrid::calcSmartGridfromConfig(uint8_t sgix, const char* psSGRule)
     return false;
    }
 
-   // ------------ rule Auswertung -----------------------------------------------------------------------------------------
+   // ------------ rule Auswertung --------------------------------------------------------------------------------
    debug_printf("*** calcSGReadyTime SG%d, hour1:%d hour2:%d mode=%d  var2:%d  ",sgix, hour1, hour2, var1, var2);
-   // ---------vvvvvvvvvvv--------------------------------------------------------------------------------
+   // ---------vvvvvvvvvvv-----------------------------------------------------------------------------------------
    if (rule == SG_RULE_OFF)
    {
      // no not switch every hour
@@ -355,7 +355,7 @@ bool SmartGrid::calcSmartGridfromConfig(uint8_t sgix, const char* psSGRule)
          {
            smartgrid_hour_array[sgix][i].ivar1 = var1; // = SGready Mode
          }
-          smartgrid_hour_array[sgix][i].sgRule = SG_RULEMODE::SG_RULE_EPEX_HIGHLIMIT;
+        smartgrid_hour_array[sgix][i].sgRule = SG_RULEMODE::SG_RULE_EPEX_HIGHLIMIT;
     }
     
     int tmp_hour = 0;
@@ -399,6 +399,7 @@ bool SmartGrid::calcSmartGridfromConfig(uint8_t sgix, const char* psSGRule)
     for (size_t i = hour1; i <= hour2; i++)
     {
        smartgrid_hour_array[sgix][i].ivar1 = var1;
+       smartgrid_hour_array[sgix][i].sgRule = SG_RULEMODE::SG_RULE_BAT_SET;
     }  
    }
    else
@@ -408,13 +409,14 @@ bool SmartGrid::calcSmartGridfromConfig(uint8_t sgix, const char* psSGRule)
     for (size_t i = hour1; i <= hour2; i++)
     {
        smartgrid_hour_array[sgix][i].sgRule = SG_RULEMODE::SG_RULE_PV_PLUS;
+       smartgrid_hour_array[sgix][i].ivar1 = var1;
+       smartgrid_hour_array[sgix][i].ivar2 = var2;
     } 
    }
    else
    // ---------vvvvvvvvvvvvvvv------------------------------------------------------------------------
    if (rule == SG_RULE_PV_PREDICT)
    {
-  
     debug_printf("set ivar1 SG_RULE_PV_PREDICT: hour1:%d hour2:%d\r\n", hour1, hour2)
     for (size_t i = hour1; i <= hour2; i++)
     {
@@ -437,8 +439,7 @@ bool SmartGrid::calcSmartGridfromConfig(uint8_t sgix, const char* psSGRule)
         smartgrid_hour_array[sgix][i].ivar1 = 1;
       }
       debug_printf("hour:%d pvPredkW:%d ivar1:%d\r\n", i, getpvPredictkw(i)  ,  smartgrid_hour_array[sgix][i].ivar1)
-       smartgrid_hour_array[sgix][i].sgRule = SG_RULEMODE::SG_RULE_PV_PREDICT;
-      
+      smartgrid_hour_array[sgix][i].sgRule = SG_RULEMODE::SG_RULE_PV_PREDICT; 
     }
     debug_println();  
    }
@@ -491,7 +492,6 @@ int SmartGrid::getHour_iVar2(uint8_t ix, uint8_t hour)
 {
   return smartgrid_hour_array[ix][hour].ivar2;
 }
-
 
 
 #ifdef CALC_HOUR_ENERGYPRICE
@@ -811,10 +811,10 @@ float SmartGrid::getFixprice_month(uint8_t m)
 /// @param time 
 /// @param akt_kwhNet 
  static uint8_t  last_HourPrice = 99;
-void SmartGrid::calcHourPrice(time_t* time, float akt_kwhNet)
+void SmartGrid::calcHourPrice(time_t* time, float _akt_kwhInNet)
 {
  
-  if ((akt_kwhNet < 100) || (akt_kwhNet >= 99999))
+  if ((_akt_kwhInNet < 100) || (_akt_kwhInNet >= 99999))
   {
     debug_println("*** calcHourPrice: no valid Wh value");
     return;
@@ -896,14 +896,14 @@ void SmartGrid::calcHourPrice(time_t* time, float akt_kwhNet)
      sg_wh_netin_history.monthday[akt_monthday] += sg_wh_netin_history.hour[last_HourPrice]; 
      sg_wh_netin_history.month[akt_month]       += sg_wh_netin_history.hour[last_HourPrice];
 
-     hour_kwh_start = akt_kwhNet; 
+     hour_kwhIn_start = _akt_kwhInNet; 
      last_HourPrice = akt_hour;
    }
    else
    {
       // init
       debug_println("*** init flexprice_hour and fix_price_hour");
-      hour_kwh_start = akt_kwhNet;
+      hour_kwhIn_start = _akt_kwhInNet;
       last_HourPrice = akt_hour;
       for (size_t i = 0; i < 24; i++) // 24 for 1-day history
       {
@@ -916,18 +916,18 @@ void SmartGrid::calcHourPrice(time_t* time, float akt_kwhNet)
 
   debug_println("----------------------------------------");
   debug_printf("akt_hour:%d akt_day:%d akt_month:%d\r\n", akt_hour, akt_monthday, akt_month);
-  debug_printf("Akt.      kWh     : %.4f\r\n",akt_kwhNet);
-  debug_printf("hourstart kWh: %.4f\r\n", hour_kwh_start);
+  debug_printf("Akt.      kWh     : %.4f\r\n",_akt_kwhInNet);
+  debug_printf("hourstart kWh: %.4f\r\n", hour_kwhIn_start);
   debug_println("----------------------------------------");
  
-if (akt_kwhNet > hour_kwh_start)
+if (_akt_kwhInNet > hour_kwhIn_start)
 {
-    akt_flexprice = ((akt_kwhNet - hour_kwh_start) * getUserkWhPrice(akt_hour)) / 100;
-    akt_fixprice  = ((akt_kwhNet  -hour_kwh_start) * getUserkWhFixPrice()) / 100;
+    akt_flexprice = ((_akt_kwhInNet - hour_kwhIn_start) * getUserkWhPrice(akt_hour)) / 100;
+    akt_fixprice  = ((_akt_kwhInNet  -hour_kwhIn_start) * getUserkWhFixPrice()) / 100;
    
     flexprice_hour[akt_hour] = akt_flexprice;
     fixprice_hour[akt_hour]  = akt_fixprice;
-    sg_wh_netin_history.hour[akt_hour] = (akt_kwhNet* 1000) - (hour_kwh_start*1000); // wh calculation
+    sg_wh_netin_history.hour[akt_hour] = (_akt_kwhInNet* 1000) - (hour_kwhIn_start*1000); // wh calculation
 }
  
   /*
@@ -945,11 +945,13 @@ if (akt_kwhNet > hour_kwh_start)
 /// @brief calc akt fix and flex price
 /// @param time 
 /// @param akt_kwhNet 
+/// 2.11.2026: Erweiterung auf OutNet (=ins Netz eingespeiste Leistung)
+
 static uint8_t  lasthour_calcHourkWh = 99;
-void SmartGrid::calcHourkWh(time_t* time, float akt_kwhNet)
+void SmartGrid::calcHourkWh(time_t* time, float _akt_kwhInNet, float _akt_kwhOutNet)
 {
  
-  if ((akt_kwhNet < 100) || (akt_kwhNet >= 99999))
+  if ((_akt_kwhInNet < 100) || (_akt_kwhInNet >= 99999))
   {
     debug_println("*** calcHourPrice: no valid Wh value");
     return;
@@ -980,7 +982,8 @@ void SmartGrid::calcHourkWh(time_t* time, float akt_kwhNet)
         {
          //flexprice_hour[i] = 0;
          //fixprice_hour[i]  = 0;
-         sg_wh_netin_history.hour[i] = 0;
+         sg_wh_netin_history.hour[i]  = 0;
+         sg_wh_netout_history.hour[i] = 0;
         }
 
      }
@@ -995,17 +998,22 @@ void SmartGrid::calcHourkWh(time_t* time, float akt_kwhNet)
      //fixprice_monthday[akt_monthday]  += fixprice_hour[last_HourPrice];
      //fixprice_month[akt_month]        += fixprice_hour[last_HourPrice];
 
-     sg_wh_netin_history.monthday[akt_monthday] += sg_wh_netin_history.hour[lasthour_calcHourkWh]; // todo wh calculation
+     sg_wh_netin_history.monthday[akt_monthday] += sg_wh_netin_history.hour[lasthour_calcHourkWh];
      sg_wh_netin_history.month[akt_month]       += sg_wh_netin_history.hour[lasthour_calcHourkWh];
 
-     hour_kwh_start = akt_kwhNet; 
+     sg_wh_netout_history.monthday[akt_monthday] += sg_wh_netout_history.hour[lasthour_calcHourkWh];
+     sg_wh_netout_history.month[akt_month]       += sg_wh_netout_history.hour[lasthour_calcHourkWh];
+
+     hour_kwhIn_start  = _akt_kwhInNet; 
+     hour_kwhOut_start = _akt_kwhOutNet;
      lasthour_calcHourkWh = akt_hour;
    }
    else
    {
       // init
       debug_println("*** init flexprice_hour and fix_price_hour");
-      hour_kwh_start = akt_kwhNet;
+      hour_kwhIn_start = _akt_kwhInNet;
+      hour_kwhOut_start= _akt_kwhOutNet;
       lasthour_calcHourkWh = akt_hour;
       for (size_t i = 0; i < 24; i++) // 24 for 1-day history
       {
@@ -1014,24 +1022,30 @@ void SmartGrid::calcHourkWh(time_t* time, float akt_kwhNet)
         sg_wh_netin_history.hour[i] = 0; // todo wh calculation
       }
    }
+
+
  } // last_hour != akt_hour
 
   
   debug_println("----------------------------------------");
   debug_printf("akt_hour:%d akt_day:%d akt_month:%d\r\n", akt_hour, akt_monthday, akt_month);
-  debug_printf("Akt.      kWh     : %.4f\r\n",akt_kwhNet);
-  debug_printf("hourstart kWh: %.4f\r\n", hour_kwh_start);
+  debug_printf("Akt.      kWh     : %.4f\r\n",_akt_kwhInNet);
   debug_println("----------------------------------------");
  
-if (akt_kwhNet > hour_kwh_start)
-{
+  if (_akt_kwhInNet > hour_kwhIn_start)
+  {
     //akt_flexprice = ((akt_kwhNet - hour_kwh_start) * getUserkWhPrice(akt_hour)) / 100;
     //akt_fixprice  = ((akt_kwhNet  -hour_kwh_start) * getUserkWhFixPrice()) / 100;
    
     //flexprice_hour[akt_hour] = akt_flexprice;
     //fixprice_hour[akt_hour]  = akt_fixprice;
-    sg_wh_netin_history.hour[akt_hour] = (akt_kwhNet* 1000) - (hour_kwh_start*1000); // wh calculation
-}
+    sg_wh_netin_history.hour[akt_hour] = (_akt_kwhInNet* 1000) - (hour_kwhIn_start*1000); // wh calculation
+  }
+
+  if (_akt_kwhOutNet > hour_kwhOut_start)
+  {
+     sg_wh_netout_history.hour[akt_hour] = (_akt_kwhOutNet* 1000) - (hour_kwhOut_start*1000); // wh calculation
+  }
  
   /*
   debug_printf("hour kWh      : %.2f \r\n",akt_kwh - hour_kwh_start);
@@ -1043,11 +1057,6 @@ if (akt_kwhNet > hour_kwh_start)
   */
 }
 
-#ifdef CALC_HOUR_PV
-float SmartGrid::getkwh_pv_hour(uint8_t h)
-{
-  return sg_wh_pv_history.hour[h] / 1000.0;
-}
 
 float SmartGrid::getkwh_netout_hour(uint8_t h)
 {
@@ -1057,6 +1066,47 @@ float SmartGrid::getkwh_netout_hour(uint8_t h)
 float SmartGrid::getkwh_netin_hour(uint8_t h)
 {
   return sg_wh_netin_history.hour[h] / 1000.0;
+}
+
+
+float SmartGrid::getkwh_netin_monthday(uint8_t md)
+{
+  return sg_wh_netin_history.monthday[md] / 1000.0;
+}
+
+float SmartGrid::getkwh_netin_monthday_akt()
+{
+  if (_looptime_now_tm != NULL)
+  {
+    return sg_wh_netin_history.monthday[_looptime_now_tm->tm_mday];
+  }
+  else
+  {
+    return 0;
+  }
+}
+
+float SmartGrid::getkwh_netout_monthday(uint8_t md)
+{
+  return sg_wh_netout_history.monthday[md] / 1000.0;
+}
+
+float SmartGrid::getkwh_netout_monthday_akt()
+{
+  if (_looptime_now_tm != NULL)
+  {
+   return sg_wh_netout_history.monthday[_looptime_now_tm->tm_mday];
+  }
+  else
+  {
+    return 0;
+  }
+}
+
+#ifdef CALC_HOUR_PV
+float SmartGrid::getkwh_pv_hour(uint8_t h)
+{
+  return sg_wh_pv_history.hour[h] / 1000.0;
 }
 
 static uint8_t  last_HourPV = 99;
@@ -1417,10 +1467,10 @@ bool SmartGrid::downloadWebData(time_t* t_now, bool next)
     //sDateToday.toCharArray(output_day, sDateToday.length());
   }
 
+  
    String sget = "GET /v1/marketdata?start="; 
          //sget += sDateToday;
          sget += sUTCToday;
-
          // sget += " HTTP/1.1";
         sget += " HTTP/1.1\r\n";
         sget += "Host:api.awattar.de\r\n"; 
@@ -1476,7 +1526,7 @@ bool SmartGrid::downloadWebData(time_t* t_now, bool next)
     return false;
   }
 
-  int i = 0; // schmutziger Bugfix für aWattar UTM Zeit liefert (ist -2 Ortszeit)
+  int i = 0; 
   debug_print("\r\n marketprice: \r\n")
   //debug_print("\r\n userprice_cent: ");
   for (JsonObject data_item : doc["data"].as<JsonArray>()) 
@@ -1728,19 +1778,19 @@ void SmartGrid::loop(time_t* time_now)
 
 
     _looptime_now_tm = localtime(time_now);
-
+    
     /// Test Update Rule jede Minute
     #define TEST_UPDATE_MIN
 
     if ((_looptime_now_tm->tm_min != looptemp_min) && (_looptime_now_tm->tm_sec >= 1))
     {
       looptemp_min = _looptime_now_tm->tm_min;
+     
        debug_println("---------- SmartGrid::loop minute --------------------");
 #ifdef TEST_UPDATE_MIN
       updateRuleOutput = true;
 #endif      
     }
-
 
     if ((_looptime_now_tm->tm_hour != looptemp_hour) && (_looptime_now_tm->tm_min >= 1))
     {
@@ -1763,7 +1813,6 @@ void SmartGrid::loop(time_t* time_now)
         updateCost = true;   
         #endif
       }
-      
     }
 
 
@@ -1866,7 +1915,7 @@ void SmartGrid::loop(time_t* time_now)
       }
       else
       {
-         AsyncWebLog.printf("[SGready] Rule_OFF SG1\r\n");
+         AsyncWebLog.printf("[SGready] SG01 Rule_OFF \r\n");
       }
 
       if (bRule_OFF[1] == false)
@@ -1875,7 +1924,7 @@ void SmartGrid::loop(time_t* time_now)
       }
       else
       {
-        AsyncWebLog.printf("[SGready] Rule_OFF SG2\r\n");
+        AsyncWebLog.printf("[SGready] SG02 Rule_OFF\r\n");
       }
 
     }

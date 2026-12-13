@@ -74,18 +74,19 @@ void initHistory()
 
    enum SG_RULEMODE
    {
-    SG_RULE_FIX = 1,
-    SG_RULE_EPEX_LOWHOUR,   
-    SG_RULE_EPEX_HIGHHOUR, 
-    SG_RULE_EPEX_LOWLIMIT,
-    SG_RULE_EPEX_HIGHLIMIT,
-    SG_RULE_PV_PREDICT, 
-    SG_RULE_PV_PLUS,
-    SG_RULE_BAT_OFFSET,    // Offset to Grid-Power to BATT
-    SG_RULE_BAT_MIN_KW,   //  minimum grid-out for battery start
-    SG_RULE_BAT_SET,      // Set Battery OFF=0  Auto=1
+    SG_RULE_FIX = 1,         // fixe Vorgabe
+    SG_RULE_EPEX_LOWHOUR,    // Strompreis Niedrig-Zeiten  
+    SG_RULE_EPEX_HIGHHOUR,   // Strompreis Hoch-Zeiten 
+    SG_RULE_EPEX_LOWLIMIT,   // Strompreis unteres Limit 
+    SG_RULE_EPEX_HIGHLIMIT,  // Strompreis oberes Limit
+    SG_RULE_PV_PREDICT,      // PV-Vorhersage als Vorgabe
+    SG_RULE_PV_PLUS,         // todo: PV-Mitterwert als Vorgabe
+    SG_RULE_NET_ZERO,         // todo: Nulleinspeisung als Vorgabe
+    SG_RULE_BAT_OFFSET,      // todo: Offset to Grid-Power to BATT
+    SG_RULE_BAT_MIN_KW,      // todo:  minimum grid-out for battery start
+    SG_RULE_BAT_SET,         // todo: Set Battery OFF=0  Auto=1
 
-    SG_RULE_OFF,          //  do not switch every hour
+    SG_RULE_OFF,           //  do not switch every hour
     SG_RULE_UNVALID = 0xFF
    };
 
@@ -111,16 +112,16 @@ void initHistory()
 
   struct SG_HISTORY_WH_DATA
   {
+    
     uint32_t sum = 0;
-    uint32_t month [12] {0};   // Month-index 0..11
-    uint32_t monthday[32] {0}; // Day-index   1..31 !! 0 is unused !!
     uint32_t hour[24] {0};     // Hour-index  0..23
+    uint32_t monthday[32] {0}; // Day-index   1..31 !! 0 is unused !!
+    uint32_t month [12] {0};   // Month-index 0..11
   };
 
 
   // 15 x 1 Minute = 15min
   #define PVPREDICT_MEAN_ARRAY_SIZE 15
-
   struct PVpredict
   {
     uint hourkW[24];
@@ -157,6 +158,7 @@ class SmartGrid
     float fixprice_monthday[32] {0};
     float fixprice_hour[24] {0};
 #endif
+
   // ... sollte ersetzt werden durch:
   // fixprice wird dann aus den Wh-Werten mit fixprice berechnet !!
   // Vorteil: der fixprice kann nachträglich noch verändert werden !!
@@ -171,7 +173,7 @@ class SmartGrid
   protected:
     bool _initUpdate = true;
     uint16_t _loophourOld = 99;
-    uint16_t _loopminOld = 99;
+    uint16_t _loopminOld  = 99;
     String sHourValueToday  = "";
     String sHourValueNext   = "";
     String sDateToday   = "00-00-0000";
@@ -179,7 +181,7 @@ class SmartGrid
     String _sHosturl= "";
     bool _isLoaded = false;
     struct tm *_looptime_now_tm = NULL;
-   
+       
     void GetSortedIndices(int16_t numbers[], int16_t indices[], uint16_t size);
     void GetSortedIndices2(int16_t numbers[], int16_t indices[], uint16_t begin, uint16_t end);
 
@@ -207,7 +209,7 @@ class SmartGrid
     virtual float getUserkWhFixPrice() {return 30.0;}; // override !
 
     void calcHourPrice(time_t* time_now, float akt_kwh);
-    void calcHourkWh(time_t* time, float akt_kwhNet); // NEW 28.11.2025
+    void calcHourkWh(time_t* time, float akt_kwhInNet, float kwhOutNet); // NEW 28.11.2025 NEU: 02.11.2026 Erweiturung auf kwhOutNet
    
     bool calcSmartGridfromConfig(uint8_t ix, const char* psSGRule);
      
@@ -216,7 +218,8 @@ class SmartGrid
     int  getHour_iVar1(uint8_t sgix, uint8_t hour);
     bool setHour_iVar2(uint8_t sgix, uint8_t hour, int var2);
     int  getHour_iVar2(uint8_t sgix, uint8_t hour);
-
+  
+    // new: for PVMean
     SG_RULEMODE getHour_sgRule(uint8_t sgix, uint8_t hour) { if (hour >= SG_HOURSIZE)
                                                             {return SG_RULEMODE::SG_RULE_UNVALID;}
                                                             return smartgrid_hour_array[sgix][hour].sgRule; 
@@ -242,7 +245,8 @@ class SmartGrid
     int16_t sorted_epexhour_price[SG_HOURSIZE];
 
     // jetzt alles noch public ...
-    float hour_kwh_start = 0;
+    float hour_kwhIn_start = 0;
+    float hour_kwhOut_start = 0;
 #ifdef CALC_HOUR_PV
     uint32_t hour_pv_wh_start = 0;
     uint32_t hour_netout_wh_start = 0;
@@ -274,10 +278,16 @@ class SmartGrid
     bool updateCost_month(uint8_t month);
   #endif 
     float getkwh_netin_hour(uint8_t h);
+    float getkwh_netin_monthday(uint8_t h);
+    float getkwh_netin_monthday_akt();
 
+    float getkwh_netout_hour(uint8_t h);
+    float getkwh_netout_monthday(uint8_t);
+    float getkwh_netout_monthday_akt();
+    
   #ifdef CALC_HOUR_PV
    float getkwh_pv_hour(uint8_t hour);
-   float getkwh_netout_hour(uint8_t h);
+  
   #endif
 };
 

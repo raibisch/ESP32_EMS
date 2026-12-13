@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <title>Visualisierung</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background-color: #ffffff;
+    }
+
+    .banner-wrapper {
+      width: 100%;
+      background-color: #dad2d2;
+      display: flex;
+      justify-content: center;
+    }
+
+    .image-container {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 2 / 1;         /* Seitenverhältnis des Bildes (hier 1200x600) */
+      max-height: 600px;           /*Maximale Höhe */
+      max-width: 800px;            /* max-height * Seitenverhältnis (400px * 2) */
+
+      background-image: url("floorplan.png");
+      background-size: 100% 100%;
+      background-repeat: no-repeat;
+    }
+
+    /* Gemeinsames Styling für alle Buttons auf dem Bild */
+    .hotspot-btn {
+      position: absolute;
+      transform: translate(-50%, -50%); /* Zentriert den Button exakt auf top/left */
+      
+      /* Skaliert Schriftgröße und Innenabstand proportional mit */
+      font-size: clamp(9px, 1.8vw, 13px);
+      padding: 0.05em 0.5em;
+      
+      background-color: white;
+      color: black;
+      text-decoration: none;
+      font-weight: bold;
+      border: 2px solid gray;
+      border-radius: 10px;
+      /* box-shadow: 0 3px 8px rgb(129, 129, 129); */
+      white-space: nowrap;         /* Verhindert unschöne Zeilenumbrüche auf Handys */
+      cursor: pointer;
+      transition: transform 0.2s ease, background-color 0.2s ease;
+    }
+
+     /* Gemeinsames Styling für alle Buttons auf dem Bild */
+    .hotspot-text {
+      position: absolute;
+      transform: translate(-50%, -50%); /* Zentriert den Button exakt auf top/left */
+      
+      /* Skaliert Schriftgröße und Innenabstand proportional mit */
+      font-size: clamp(9px, 1.1vw, 12px);
+      padding: 0.1em 0.1em;
+      
+      color: black;
+      text-decoration: none;
+      font-weight: bold;
+     
+      /* box-shadow: 0 3px 8px rgb(129, 129, 129); */
+      white-space: nowrap;         /* Verhindert unschöne Zeilenumbrüche auf Handys */
+      transition: transform 0.2s ease, background-color 0.2s ease;
+    }
+
+    .content {
+      background-color: black;
+      border-style: hidden;
+      cursor: pointer;
+    }
+    
+    .unten
+        {
+         background-color: black;
+         border-radius: 10px;
+        }
+  
+.image-btn{
+  cursor: pointer;
+  background: none;
+  border: none;
+  padding: 0.4rem;
+  text-align:center;
+  color: white;
+}
+
+
+.outer_frame{
+   justify-content: space-between;
+   float:inline-start;
+   background-color: rgb(36, 36, 36);
+   width:  100%;
+   margin-top: 0.2em;
+   margin-bottom: 0.2em;
+   border-radius: 16px;
+   /* padding: 0.0em; */
+}
+
+  </style>
+</head>
+<body>
+ 
+  <header class="banner-wrapper">
+  
+    <div class="image-container">
+      <!--  Zaehler in1.8.0 -->
+      <a class="hotspot-text"  style="top: 27%; left: 91%;">In 1.8.0</a>
+      <a id="KWH_IN" class="hotspot-btn" style="top: 33%; left: 91%;" onclick="window.location.href='http://192.168.2.23/#/Devices/4549/Log'">
+        ----kWh
+      </a>
+
+      <!--  Zaehler  OUT 2.8.0 -->
+      <a class="hotspot-text"             style="top: 53%; left: 91%;">Out 2.8.0</a>
+      <a id="KWH_OUT" class="hotspot-btn" style="top: 59%; left: 91%;" onclick="window.location.href='http://192.168.2.23/#/Devices/4550/Log'">
+        -----kWh
+      </a>
+
+       <!--  Zahler  kW -->
+      <a id="INOUT_WATT" class="hotspot-btn" style="top: 45%; left: 80%;" onclick="window.location.href='http://192.168.2.23/#/Devices/4548/Log'">
+        --.0kW
+      </a>
+
+       <!-- PV kW  -->
+      <a id="PV_WATT" class="hotspot-btn" style="top: 19%; left: 46%;"  onclick="window.location.href='http://192.168.2.23/#/Devices/4554/Log'">
+        --.0kW
+      </a>
+
+      <!-- WP kW:  -->
+      <a id="PWR_WP" class="hotspot-btn" style="top: 64%; left: 46%;" onclick="window.location.href='http://192.168.2.23/#/Devices/77/Log'">
+        --.0kW
+      </a>
+
+      <!--  Haus kW -->
+      <a id=PWR_HAUS class="hotspot-btn" style="top: 64%; left: 68%;" onclick="alert('Haus-Verbrauch berechnen!')">
+        --.0kW
+      </a>
+
+      <!--  WB1 ID.3 -->
+      <a class="hotspot-text"           style="top:61%; left:13%;">VW ID.3</a>
+      <a id=PWR_WB1 class="hotspot-btn" style="top:68%; left:13%;"  onclick="window.location.href='http://192.168.2.108/index.html'">
+        --.0kW
+      </a>
+
+      <!--  WB2 EV4-->
+      <a class="hotspot-text"           style="top:61%; left: 23%;">Kia EV4</a>
+      <a id=PWR_WB2 class="hotspot-btn" style="top:68%; left: 23%;"  onclick="window.location.href='http://192.168.2.108/index2.html'">
+        --.0kW
+      </a>
+
+       <!--  WB1 ID.3 -->
+      <a id=BAT_WATT class="hotspot-btn" style="top: 45%; left: 33%;"  onclick="window.location.href='http://192.168.2.23/#/Devices/4602/Log'">
+        --.0kW
+      </a>
+
+        <!--  WB2 EV4-->
+      <a id=BAT_SOC class="hotspot-btn" style="top: 31%; left: 18%;" onclick="window.location.href='http://192.168.2.23/#/Devices/4596/Log'">
+        -- SOC
+      </a>
+
+
+    </div>
+  </header>
+
+  <main>
+    
+  </main>
+   <div class="outer_frame">
+     <button class="image-btn"> </button> 
+      <button class="image-btn"> </button> 
+      <button class="image-btn"></button> 
+      <button class="image-btn"></button> 
+     <button type="button" class="image-btn" onclick="window.location.href='index.html'"><img src="home.png"></button>
+     <button type="button" class="image-btn" onclick="window.location.href='http://192.168.2.23#/Dashboard?room=8'"><img src="homeauto.png"></button>
+    </div>
+</body>
+</html>

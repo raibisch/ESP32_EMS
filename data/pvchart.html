@@ -12,21 +12,22 @@
 <body>
   <h2>PV</h2>
   <div class="outer_frame" >
-    <canvas id="hourChart" height="300px"></canvas>
+    <canvas id="hourChart" height="350"></canvas>
   </div>
 
   <div class="outer_frame">
-     <div><span>akt. Sum-PV:</span>      <span id="SUM_PV">--</span>     </div>   
-     <div><span>akt. Sum-Predict:</span> <span id="ACT_PREDICT">--</span> </div>
-    <div><span>Sum-Predict:</span>      <span id="SUM_PREDICT">--</span> </div>
+     <div>akt. Sum-PV:       <span style="margin-left: 3em" id="SUM_PV">--</span> kW     </div>   
+     <div>akt. Sum-Predict:  <span style="margin-left: 1em" id="ACT_PREDICT">--</span> kW </div>
+     <div>Sum-Predict:       <span style="margin-left: 3em" id="SUM_PREDICT">--</span> kW </div>
   </div>
 
-  <p></p>
+
   <!-- link http://192.168.2.23/#/Dashboard?room=8 -->
+  <div class="outer_frame">
   <button type="button" class="image-btn" onclick="window.location.href='index.html'"><img src="home.png">Home</button>
-  <button type="button" class="image-btn" onclick="window.location.href='savevalues.html'"><img src="settings.png">History-Values</button>
   <button type="button" class="image-btn" onclick="window.location.href='http://192.168.2.23#/Dashboard?room=8'"><img src="homeauto.png">Domoticz</button>
-  
+  <button type="button" class="image-btn" onclick="window.open(         'https://solar-vorhersage.de/?location=Raibach&lat=49.87&lon=8.96&tz=Europe%%2FBerlin&p1_name=South&p1_azimuth=192&p1_tilt=9&p1_kwp=6.9')"><img src="solarvorhersage.png">Vorhersage</button> 
+  </div>
   <script type="text/javascript">
     const ctx_hour = document.getElementById('hourChart');
     const ctx_monthday = document.getElementById('monthdayChart');
@@ -161,7 +162,7 @@
             yAxisID: 'B', // <-- the Y axis to use for this data set
             label: 'PV/SUM-Ratio',
             //backgroundColor: [chartColors.blue],
-            borderColor: 'orange',
+            borderColor: 'greenyellow',
             borderRadius: 10,
             data: yvarNetPvRatio,
             borderWidth: 1,

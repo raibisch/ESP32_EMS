@@ -14,6 +14,9 @@ let out_wallbox2    = 0;
 let out_heatpump    = 0;
 let out_grid_selling = 0;
 
+let out_wallbox_status  = "A1";
+let out_wallbox2_status = "A1"; 
+
 let  in_data = Array(3);
 let  out_data = Array(6);
 
@@ -151,7 +154,7 @@ function updateButtonClass(wbid, variablenWert) {
         "A": "filter-green",
         "B": "filter-greenblue",
         "C": "filter-blue",
-        "error": "filter-red"
+        "o": "filter-red"
     };
 
     // Klasse dynamisch auslesen (mit Fallback auf default)
@@ -186,12 +189,13 @@ function updateButtonClass(wbid, variablenWert) {
         out_heatpump = parseInt(myArray[10]);
         out_wallbox  = parseInt(myArray[11]);
         out_wallbox2 = parseInt(myArray[12]);
-
-        // z.Z. nur Blau und Grün als Status !!
-        if (out_wallbox > 0)
-        {updateButtonClass("imgwb1", "C2");} else {updateButtonClass("imgwb1", "A1");}
-        if (out_wallbox2 > 0)
-        {updateButtonClass("imgwb2", "C2");} else {updateButtonClass("imgwb2", "A1");}
+        out_wallbox_status  = myArray[13];
+        out_wallbox2_status = myArray[14];
+ 
+        // neu
+        updateButtonClass("imgwb1", out_wallbox_status);
+        updateButtonClass("imgwb2", out_wallbox2_status); 
+       
 
         //out_wallbox   = Math.floor(Math.random() * 5) + counter;
        
@@ -207,9 +211,10 @@ function updateButtonClass(wbid, variablenWert) {
       }
       else
       {
+        
         //* test simulation
-        updateButtonClass("imgwb1", "C2");
-        updateButtonClass("imgwb2", "pause A1");
+        updateButtonClass("imgwb1", "B1");
+        updateButtonClass("imgwb2", "A1");
         
         
         all_grid          = Math.floor(Math.random() * 10) + counter;

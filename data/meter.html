@@ -10,22 +10,42 @@
 <body>
 <div class="outer_frame">
 
+
+        
+        <table style="width: 30em;"> 
+           <tr>
+            <td  id="GRID_WATT">--</td> 
+          </tr>
+          <tr>
+              <th>[Watt]</th> 
+          </tr>  
+        </table> 
         <table>
-             <caption>
-              Netz:
-            </caption>
-            <tr>
-              <td  id="GRID_WATT">--</td>
-              <td  id="GRID_INKWH">--</td>
-              <td  id="GRID_OUTKWH">--</td>
-            </tr>
-            <tr>
-              <th>[W]</th>
-              <th>In  [kWh]</th>
-              <th>Out [kWh]</th>
-            </tr>  
+          <caption>Netz-In:</caption>
+          <tr>
+            <td  id="GRID_INDAY">--</td>
+            <td  id="GRID_INKWH">--</td>
+          </tr>
+          <tr>
+              <th>Day  [kWh]</th>
+              <th>Sum  [kWh]</th>
+          </tr>  
         </table>
         <table>
+           <caption> Netz-Out:</caption>
+            <tr>
+              <td  id="GRID_OUTDAY">--</td>
+              <td  id="GRID_OUTKWH">--</td>            
+            </tr>
+            <tr>
+              <th>Day [kWh]</th>
+              <th>Sum [kWh]</th>
+            </tr>
+        </table>
+       
+  </div>
+  <div class="outer_frame">
+          <table>
             <caption>W&auml;rmepumpe:</caption>
             <tr>
               <td  id="WP_WATT">--</td>
@@ -36,9 +56,11 @@
               <th>[W]</th>
               <th>Day [kWh]</th>
               <th>Sum [kWh]</th>
-            </tr>
-      </table>
-       <table>
+            </tr> 
+         </table>
+  </div>
+  <div class="outer_frame">
+         <table>
             <caption>PV:</caption>
             <tr>
               <td  id="PV_WATT">--</td>
@@ -51,6 +73,8 @@
               <th>Sum [kWh]</th>
             </tr>
       </table>
+</div>
+<div class="outer_frame">
        <table>
             <caption>Bat:</caption>
             <tr>
@@ -62,7 +86,7 @@
               <th>[%]</th>
             </tr>
       </table>
-</div>
+  </div>
 
 <div class="outer_frame">
  <button type="button" class="image-btn" onclick="window.location.href='index.html'"><img src="home.png">HOME</button>  
@@ -75,9 +99,9 @@
  myResponse = this.responseText;
       myArray = myResponse.split(",");
 
-      // test              grid-w   -in        -out     timeout  soc    bat_w   pv_w     pv-day  pv-total  hpump   wallbox
-      // myArray = ["12:00","3101",  "3333.00", "2222.00",  "0",   "12",  "333",  "500",  "1000", "6000",   "888",  "2500",  "0","0","0"];
-      //            0       1        2          3         4      5      6       7        8       9         10      11
+      // test            grid-w   -in        -out     timeout  soc    bat_w   pv_w     pv-day  pv-total  hpump   wallbox   WB2   wb1  wb2  in-day out-day
+      //myArray = ["12:00","3101",  "3333.00", "2222.00",  "0",   "12",  "333",  "500",  "1000", "6000",   "888",  "2100",  "1200","A1","A1","1111","0111"];
+      //            0       1        2          3         4      5      6       7        8       9         10        11        12    13   14   15      16
     
      
       if (myArray[0] != null)
@@ -101,8 +125,10 @@
         document.getElementById('WP_WATT').innerHTML   = myArray[10];
        
         document.getElementById('BAT_WATT').innerHTML   = myArray[6];
-        document.getElementById('BAT_SOC').innerHTML   = myArray[5];
-        
+        document.getElementById('BAT_SOC').innerHTML    = myArray[5];
+
+        document.getElementById('GRID_INDAY').innerHTML   = myArray[15];
+        document.getElementById('GRID_OUTDAY').innerHTML  = myArray[16];
 
       }
 

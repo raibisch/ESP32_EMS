@@ -3,16 +3,15 @@
 <html lang="en">
 
 <head>
-   <title>Chart</title>
+   <title>Realtime-Chart</title>
    <meta content="width=device-width, initial-scale=1.0, user-scalable=yes" name="viewport">
    <link rel="stylesheet" type="text/css" href="style.css">
    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>  
 </head>
 <body>
 <div class="outer_frame">
-    <h2>Chart [Watt]</h2>
-        <!-- Create a canvas element to render the chart -->
-        <canvas id="myChart"></canvas>
+    <h3>Realtime-Chart</h3>
+    <canvas id="myChart" max-height="200px"></canvas>
 </div>
 <div class="outer_frame">
  <button type="button" class="image-btn" onclick="window.location.href='index.html'"><img src="home.png">Home</button>
@@ -23,7 +22,6 @@
 <script>
 
 const canvas = document.getElementById('myChart');
-canvas.height = 130;
 const labels = [''];
 
 const data = {

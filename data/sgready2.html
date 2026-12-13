@@ -26,7 +26,7 @@
   <div style="height: 10px;"> 
     <div style="color:yellow"><h3>%RULE_OFF2%</h3></div>
   </div> 
-  <div style="height: 320px">
+  <div style="height: 420px">
     <canvas id="myChart"></canvas>
   </div>
  
@@ -75,24 +75,33 @@
           if (myStatus == "sg4") {
             document.getElementById('idsg4').style.color = 'black';
           }
+          
 
     const ctx = document.getElementById('myChart');
     var chartColors = {
       red: 'red',
       green: 'green',
-      yellow: 'orange',
+      orange: 'orange',
+      yellow: 'yellow',
       blue: 'blue',
+      gray: 'gray'
     };
       
     var xvar = ["00:00", "1:00", "2:00", "3:00", "4:00", "5:00", "6:00", "7:00", "8:00", "9:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00", "18:00", " 19:00", "20:00", "21:00", "22:00", "23:00"];
     
     //* release ----------------------------------------------------
     var yvar = [%SGHOURMODE2%];
+    var pvMean = %PV_MEAN%;
     // ----------------------------------------------------*/
 
     /* for debugging:
-    var yvar = [2, 2, 2, 2, 2, 2, 1, 2, 2, 2, 2, 2, 2, 3, 4, 2, 2, 2, 2, 2, 1, 1, 2, 2];
+    var yvar = [2, 2, 2, 2, 2, 2, 1, 2, 2, 2, 2, 2, 2, 3, 4, 5, 5, 2, 2, 2, 1, 1, 2, 2];
+    var pvMean = 0;
     // ----------------------------------------------------------------------------*/
+    pvMean = pvMean / 1000;
+    if (pvMean < 1)
+    {pvMean = 1;}
+
      
     var verticalLinePlugin =
     {
@@ -133,14 +142,15 @@
 
         scales: { 
           y: { 
-              //grid: {
-              //   color: 'rgb(100,100,100)'
-              // },
+              grid: {
+                 color: 'rgb(100,100,100)'
+               },
               min: 0,  
-              max: 4.5,
+              max: 5.5,
               ticks: {
+                color: 'white',
                 display: false,
-                //stepSize: 1,
+                stepSize: 1,
               }
             }
         },
@@ -168,7 +178,9 @@
           {
             label: "SG-Mode",
             backgroundColor: [chartColors.green],
-            borderRadius: 6,
+            //borderColor: 'white',
+            // borderWidth: 2,
+            borderRadius: 3,
             data: yvar,
           },
         ],
@@ -178,11 +190,12 @@
     myChart.update();
 
 
-    window.onload = function () {
+    window.onload = function () 
+    {
       const date1 = new Date();
       const sethour = date1.getHours();
       document.getElementById('sethour').value = sethour;
-
+     
       var dataset = myChart.data.datasets[0];
       for (var i = 0; i < dataset.data.length; i++) {
         if (dataset.data[i] == 1) {
@@ -194,11 +207,20 @@
         }
         else
         if (dataset.data[i] == 3) {
-              dataset.backgroundColor[i] = chartColors.yellow;
+              dataset.backgroundColor[i] = chartColors.orange;
+        }
+        else
+        if (dataset.data[i] == 4) {
+              dataset.backgroundColor[i] = chartColors.red;
+        }
+        else
+        if (dataset.data[i] == 5) {
+              dataset.backgroundColor[i] = 'white';
+              dataset.data[i] = pvMean;
         }
         else
         {
-              dataset.backgroundColor[i] = chartColors.red;
+              dataset.backgroundColor[i] = 'gray';
         }
       }
       myChart.update(); //update the chart

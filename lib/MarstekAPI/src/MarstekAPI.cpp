@@ -318,7 +318,7 @@ void MarstekAPI::getUDPData()
 {
   uint8_t buffer[1024];
   String status = "";
-  _UdpRPC.setTimeout(2000);
+  _UdpRPC.setTimeout(1000);
   int packetSize = _UdpRPC.parsePacket();
   if (packetSize > 0)
   {

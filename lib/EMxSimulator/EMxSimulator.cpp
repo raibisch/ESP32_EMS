@@ -29,7 +29,7 @@ double EMxSimulator::round2(double value) {
   }
   
 
-//#define FILTER_POWER_ON  
+#define FILTER_POWER_ON  
 
 #ifdef FILTER_POWER_ON
 static double powerOld=0;
@@ -43,17 +43,6 @@ inline void EMxSimulator::setPowerData(int32_t totalPower)
 
   double powerFilterValue = totalPower;
 
-  
-  /*
-  if ((abs(totalPower*filterFactor) >= 12))
-  {
-     powerFilterValue = totalPower * filterFactor;
-  }
-  else
-  {
-    powerFilterValue = totalPower;
-  }
-  */
   
 #ifdef FILTER_POWER_ON  
   //* alternativ mit Mittelwert filtern

@@ -27,11 +27,11 @@ body{ font-weight: bold;
    justify-content: space-between;
    float:inline-start;
    background-color: rgb(36, 36, 36);
-   width:  98%;
-   margin: 0.4em;
-   /*min-height: 500px;*/
+   width:  100%;
+   margin-top: 0.2em;
+   margin-bottom: 0.2em;
    border-radius: 16px;
-   padding: 0.1em;
+   /* padding: 0.0em; */
 }
 
 .space_frame{
@@ -43,25 +43,25 @@ body{ font-weight: bold;
 .left_frame{
    float:inline-start;
    background-color: rgb(36, 36, 36);
-   width:  48%;
+   width:  49%;
    margin-bottom: 0.5em;
    margin-top: 0.1em;
    border-radius: 2em;
    max-height: 300px;
-   margin-left: 0.4em;
-   padding-bottom: 2em;
+   margin-left: 0.1em;
+   padding-bottom: 1em;
 }
 
 .right_frame{
    float: inline-end;
    background-color: rgb(36, 36, 36);
-   width:  48%;
+   width:  49%;
    margin-bottom: 0.5em;
    margin-top: 0.1em;
-   margin-right: 0.4em;
+   margin-right: 0.1em;
    border-radius: 2em;
    max-height: 300px;
-   padding-bottom: 2em;
+   padding-bottom: 1em; 
 }
 
 h2{
@@ -83,7 +83,6 @@ h2{
   cursor: pointer;
 }
 
-
 .filter-white
 {
   filter:  invert(100%);
@@ -94,29 +93,36 @@ h2{
    filter:  invert(0%);
 }
 
-.filter-blue
+.filter-blue_old
 {  
-  filter: drop-shadow(0px 1000px rgb(0, 81, 255)); 
+  filter: drop-shadow(0px 1000px rgb(84, 145, 244)); 
   transform: translateY(-1000px); 
   animation: blinkingBackground 2s infinite;
 }
 
-.filter-green
-{  
-  filter:  drop-shadow(0px 1000px  #00ff00); 
-  transform: translateY(-1000px); 
+.filter-blue
+{
+  filter: invert(51%) sepia(100%) saturate(100%) hue-rotate(180deg) brightness(80%) contrast(700%);
 }
 
+
+/* von schwarz: https://codepen.io/sosuke/pen/Pjoqqp */
+/* von weiss: https://codepen.io/jumarjuaton/full/mdJYWYq */
+.filter-green {
+  filter: invert(34%) sepia(70%) saturate(2065%) hue-rotate(100deg) brightness(80%) contrast(140%);
+  
+}
+
+
 .filter-greenblue
-{  
-  filter:  drop-shadow(0px 1000px  rgb(47, 240, 198)); 
-  transform: translateY(-1000px);  
+{
+  filter: invert(51%) sepia(73%) saturate(2323%) hue-rotate(120deg) brightness(200%) contrast(200%);
 }
 
 .filter-red
 {  
-  filter:  drop-shadow(0px 1000px  rgb(199, 5, 238)); 
-  transform: translateY(-1000px);  
+  filter: invert(32%) sepia(98%) saturate(6912%) hue-rotate(333deg) brightness(105%) contrast(133%);
+  filter: invert(32%) sepia(98%) saturate(6912%) hue-rotate(333deg) brightness(100%) contrast(133%);
 }
 
 

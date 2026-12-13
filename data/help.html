@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hilfe & FAQ</title>
+    <style>
+        /* Hier wird die CSS-Variable für den Randabstand definiert */
+        :root {
+            --rand-abstand: 100px; 
+        }
+
+        /* Hintergrund Schwarz und Text Weiß */
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            margin: 0;
+            padding: var(--rand-abstand);
+            background-color: #000000;
+            color: #ffffff;
+        }
+
+        h1 {
+            border-bottom: 2px solid #ffffff;
+            padding-bottom: 15px;
+            margin-top: 0;
+            margin-bottom: 40px;
+        }
+
+        /* FAQ-Blöcke mit weißer Trennlinie */
+        .faq-item {
+            padding-bottom: 20px;
+            margin-bottom: 20px;
+            border-bottom: 1px solid #333333;
+        }
+
+        /* Die Fragen */
+        h2 {
+            font-size: 1.3rem;
+            margin: 0 0 10px 0;
+            color: #ffffff;
+        }
+
+        /* Die Antworten (leicht abgeschwächtes Weiß für bessere Lesbarkeit) */
+        p {
+            margin: 0;
+            color: #cccccc;
+        }
+
+        /* Kontaktbereich am Ende */
+        .kontakt {
+            margin-top: 40px;
+            background-color: #111111;
+            padding: 20px;
+            border-radius: 4px;
+            border-left: 4px solid #ffffff;
+        }
+
+        /* Links im dunklen Design */
+        a {
+            color: #3399ff;
+            text-decoration: underline;
+        }
+        
+        a:hover {
+            color: #66b2ff;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Hilfe & Support</h1>
+    <!-- Frage 1 -->
+    <div class="faq-item">
+        <h2>Welche RULE typen gibt es?</h2>
+    <p>
+
+<pre><code>
+enum SG_RULEMODE
+{
+ SG_RULE_FIX = 1,        // fixe Vorgabe
+ SG_RULE_EPEX_LOWHOUR,   // Strompreis Niedrig-Zeiten  
+ SG_RULE_EPEX_HIGHHOUR,  // Strompreis Hoch-Zeiten 
+ SG_RULE_EPEX_LOWLIMIT,  // Strompreis unteres Limit 
+ SG_RULE_EPEX_HIGHLIMIT, // Strompreis oberes Limit
+ SG_RULE_PV_PREDICT,     // PV-Vorhersage als Vorgabe
+ SG_RULE_PV_PLUS,        // todo: PV-Mitterwert als Vorgabe
+ SG_RULE_NET_ZERO,       // todo: Nulleinspeisung als Vorgabe
+ SG_RULE_BAT_OFFSET,     // todo: Offset to Grid-Power to BATT
+ SG_RULE_BAT_MIN_KW,     // todo:  minimum grid-out for battery start
+ SG_RULE_BAT_SET,        // todo: Set Battery OFF=0  Auto=1
+ SG_RULE_OFF,            // RULE inaktiv schalten (RULE_OFF)
+ SG_RULE_UNVALID = 0xFF
+};
+</code></pre>
+
+    </p>
+    </div>
+
+    <!-- Frage 2 -->
+    <div class="faq-item">
+        <h2>todo 1</h2>
+        <p>...</p>
+    </div>
+
+    <!-- Frage 3 -->
+    <div class="faq-item">
+        <h2>todo 2</h2>
+        <p>...</p>
+    </div>
+
+    <!-- Kontakt-Hinweis -->
+    <div class="kontakt">
+        <strong>Noch Fragen?</strong><br>
+        Code in GitHub: <a href="https://github.com/raibisch/ESP32_EMS">Raibisch ESP32_EMS</a>
+    </div>
+
+</body>
+</html>
+
